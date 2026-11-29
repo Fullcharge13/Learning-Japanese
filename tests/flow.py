@@ -1020,7 +1020,7 @@ def test_dev_mode_unlocks_and_keeps_record():
         a.start()
         assert a.js(state, last) == "locked"
         _to_settings(a)
-        assert a.js("() => [...document.querySelectorAll('main > *')].pop().matches('.devmode')"), "dev panel is last"
+        assert a.js("() => [...document.querySelectorAll('main > *')].slice(-2)[0].matches('.devmode')"), "dev panel is right above the credits box"
         a.page.click("#dev")
         a.page.wait_for_timeout(200)
         assert a.page.get_attribute("#dev", "aria-checked") == "true"
@@ -1353,6 +1353,22 @@ def test_settings_jlpt_more():
         assert rows() == 24 and more.get_attribute("aria-expanded") == "true" and "접기" in more.inner_text()
         more.click()
         assert rows() == 3
+        assert not a.errors, a.errors
+
+
+def test_settings_credits_box():
+    """설정 맨 아래 「크레딧 · 라이선스」 박스: 버전·출처·NHK 문구가 박스 안에, 개발자 모드 아래"""
+    with App("iPhone 17") as a:
+        a.start()
+        _to_settings(a)
+        box = a.page.locator("section.panel.credits")
+        assert box.count() == 1
+        t = box.inner_text()
+        assert "크레딧 · 라이선스" in t and "사나다 일본어" in t, t
+        for w in ("JMdict", "open-anki-jlpt-decks", "KANJIDIC", "kanji-data", "NHK와 관련이 없어요", "오픈 소스"):
+            assert w in t, (w, t)
+        last = a.js("() => [...document.querySelectorAll('.screen.settings main > *')].pop().className")
+        assert "credits" in last, last
         assert not a.errors, a.errors
 
 
