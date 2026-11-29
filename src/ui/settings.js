@@ -128,14 +128,24 @@ export function render(root, ctx) {
         <p class="muted">아이폰·아이패드 사파리에서 홈 화면에 추가하면 앱처럼 열리고 기록도 더 안전해요.</p>
         <button class="btn ghost wide" id="install">홈 화면에 추가하는 방법</button>
       </section>
-      <p class="ver center">사나다 일본어 ${esc(ctx.version)} · <a class="lic-link" href="licenses.txt" target="_blank" rel="noopener">오픈 소스</a></p>
-      <p class="muted center credit">진도 참고: NHK WORLD-JAPAN 『일본말 첫걸음』 1~24과 순서(교재 내용은 옮기지 않았어요)<br>읽기 대조: <a class="lic-link" href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener">JMdict</a>(EDRDG, CC BY-SA 4.0) · 단어 표 CC BY-SA 4.0<br>JLPT 급수 목록: <a class="lic-link" href="https://github.com/jamsinclair/open-anki-jlpt-decks" target="_blank" rel="noopener">open-anki-jlpt-decks</a>(MIT) · 원본 tanos.co.uk(Jonathan Waller, CC BY)<br>한자 읽기: <a class="lic-link" href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC</a>(EDRDG, CC BY-SA 4.0) via <a class="lic-link" href="https://github.com/davidluzgouveia/kanji-data" target="_blank" rel="noopener">kanji-data</a>(MIT)<br>이 앱은 NHK와 관련이 없어요.</p>
       <section class="panel devmode" aria-labelledby="dev-label">
         <div class="row">
           <p class="row-label" id="dev-label">개발자 모드<small>잠긴 곳을 모두 열어 검수해요. 학습 기록과 따로 저장돼요.</small></p>
           <button class="switch" id="dev" role="switch" aria-checked="${ctx.isDev()}" aria-labelledby="dev-label"><span></span></button>
         </div>
         ${ctx.isDev() ? '<p class="muted">켜져 있어요 · 끄면 학습 기록으로 돌아가요</p>' : ""}
+      </section>
+      <section class="panel credits" aria-labelledby="credits-label">
+        <h2 id="credits-label">크레딧 · 라이선스</h2>
+        <p class="ver">사나다 일본어 ${esc(ctx.version)}</p>
+        <ul class="credit-list">
+          <li>진도 참고: NHK WORLD-JAPAN 『일본말 첫걸음』 1~24과 순서(교재 내용은 옮기지 않았어요)</li>
+          <li>읽기 대조: <a class="lic-link" href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener">JMdict</a> (EDRDG, CC BY-SA 4.0)</li>
+          <li>단어 표: CC BY-SA 4.0</li>
+          <li>JLPT 급수 목록: <a class="lic-link" href="https://github.com/jamsinclair/open-anki-jlpt-decks" target="_blank" rel="noopener">open-anki-jlpt-decks</a> (MIT) · 원본 tanos.co.uk (Jonathan Waller, CC BY)</li>
+          <li>한자 읽기: <a class="lic-link" href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC</a> (EDRDG, CC BY-SA 4.0) via <a class="lic-link" href="https://github.com/davidluzgouveia/kanji-data" target="_blank" rel="noopener">kanji-data</a> (MIT)</li>
+          <li><a class="lic-link" href="licenses.txt" target="_blank" rel="noopener">오픈 소스 고지</a> · 이 앱은 NHK와 관련이 없어요.</li>
+        </ul>
       </section>
     </main>
     ${tabBar("settings")}
