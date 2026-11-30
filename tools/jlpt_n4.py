@@ -19,7 +19,8 @@ FIX = {"落る": [("落ちる", "おちる")], "落す": [("落とす", "おと�
        "堅": [("固い", "かたい")], "真中": [("真ん中", "まんなか")], "答": [("答え", "こたえ")],
        "回る、回す": [("回る", "まわる"), ("回す", "まわす")],
        # 원본 읽기 칸이 비었거나 한자로 적힌 줄
-       "いただく": [("いただく", "いただく")], "ごらんになる": [("ごらんになる", "ごらんになる")]}
+       "いただく": [("いただく", "いただく")], "ごらんになる": [("ごらんになる", "ごらんになる")], "かまう": [("かまう", "かまう")],
+       "お金持ち": [("お金持ち", "おかねもち")], "下る": [("下がる", "さがる")]}  # 下る를 さがる로 적은 줄 = 下がる
 N4_TOTAL = 630  # 정리한 N4 목록 수(범위 시험 기준)
 
 
@@ -29,6 +30,8 @@ def pruned_n4(path=VENDOR_N4):
     with open(path, encoding="utf-8") as f:
         for r in csv.DictReader(f):
             jp, reading = _first(r["expression"]), _first(r["reading"])
+            if reading.endswith("する") and not jp.endswith("する"):
+                reading = reading[:-2]  # 「入学 にゅうがくする」: 읽기 칸에만 붙은 する
             for jp2, rd in FIX.get(jp, [(jp, reading)]):
                 if "～" in jp2 or "〜" in jp2 or jp2 in DATED_N4 or jp2 in n5 or (jp2, rd) in seen:
                     continue
