@@ -141,7 +141,7 @@ export function render(root, ctx) {
           <li>진도 참고: NHK WORLD-JAPAN 『일본말 첫걸음』 1~24과 순서(교재 내용은 옮기지 않았어요)</li>
           <li>읽기 대조: <a class="lic-link" href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener">JMdict</a> (EDRDG, CC BY-SA 4.0)</li>
           <li>단어 표: CC BY-SA 4.0</li>
-          <li>JLPT 급수 목록: <a class="lic-link" href="https://github.com/jamsinclair/open-anki-jlpt-decks" target="_blank" rel="noopener">open-anki-jlpt-decks</a> (MIT) · 원본 tanos.co.uk (Jonathan Waller, CC BY)</li>
+          <li>JLPT 급수 목록(N5·N4): <a class="lic-link" href="https://github.com/jamsinclair/open-anki-jlpt-decks" target="_blank" rel="noopener">open-anki-jlpt-decks</a> (MIT) · 원본 tanos.co.uk (Jonathan Waller, CC BY)</li>
           <li>한자 읽기: <a class="lic-link" href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC</a> (EDRDG, CC BY-SA 4.0) via <a class="lic-link" href="https://github.com/davidluzgouveia/kanji-data" target="_blank" rel="noopener">kanji-data</a> (MIT)</li>
           <li><a class="lic-link" href="licenses.txt" target="_blank" rel="noopener">오픈 소스 고지</a> · 이 앱은 NHK와 관련이 없어요.</li>
         </ul>

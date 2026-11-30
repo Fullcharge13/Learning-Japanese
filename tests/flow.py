@@ -1343,6 +1343,33 @@ def test_n5_complete_title_and_end():
         assert not a.errors, a.errors
 
 
+def test_n4_complete_title():
+    """N4 마지막(226-3)을 처음 끝내면 「N4 완주!」, N4 화면 끝 문구 「N4를 모두 마쳤어요!」"""
+    seed = _kana_done_save()
+    seed["completed_lessons"] = seed["completed_lessons"] + _lesson_ids(range(101, 125)) + _lesson_ids(range(201, 227))
+    with App("iPhone 17", save=seed) as a:
+        a.start()
+        a.js("""() => { const c = window.__ria.ctx; c.show('done', { lesson: c.lessonById('226-3'), result: { mode: 'lesson',
+            lessonId: '226-3', firstTime: true, xp: 10, lessonBytes: 5, questBytes: 0, finished: [], newBadges: [], accuracy: 1 } }); }""")
+        a.page.wait_for_selector(".screen.done")
+        assert a.page.inner_text(".done-hero h1") == "N4 완주!"
+        a.page.click('#home')
+        a.page.wait_for_selector(".screen.jlpt")
+        assert "N4를 모두 마쳤어요!" in a.page.inner_text(".path-end")
+        assert not a.errors, a.errors
+
+
+def test_jlpt_not_done_end_n4():
+    """N4를 다 안 끝냈을 때 끝 문구는 26장 모의고사까지 있다고 알림"""
+    seed = _kana_done_save()
+    with App("iPhone 17", save=seed) as a:
+        a.start()
+        a.page.click('[data-go="jlpt"]'); a.page.click('.levels .level:has-text("N4")')
+        a.page.wait_for_selector(".screen.jlpt")
+        assert "N4 · 26장 모의고사까지 있어요" in a.page.inner_text(".path-end")
+        assert not a.errors, a.errors
+
+
 def test_jlpt_dialog_item():
     """청해 1(123-1) 대화 문제: 질문에 일본어 없음, 🔊, 「글자로 보기」에 남·여 줄"""
     fake = ("Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel() {}, "

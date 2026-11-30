@@ -145,5 +145,7 @@ def test_n4_mock_three_25(built):
         for it in l["items"]:
             if it.get("kind") == "listen":
                 assert it["qSay"] and not JA.search(it["q"]) and it["concept"].startswith("m4-"), it
+        qs = [it["q"] for it in l["items"] if it.get("kind") == "listen"]
+        assert sum("뜻" in q for q in qs) == 4 and sum("대답" in q for q in qs) == 2, qs
     cs = {c["id"] for c in _js_const(built / "concepts.js", "CONCEPTS")}
     assert {it["concept"] for l in ls for it in l["items"]} <= cs

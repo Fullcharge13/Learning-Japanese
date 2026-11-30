@@ -59,7 +59,7 @@ npm test                         # 단위 시험
 - **진도 참고**: NHK WORLD-JAPAN 『일본말 첫걸음』 1~24과의 **순서와 주제만** 참고했어요. 교재의 단어 목록·대화·예문·제목은 옮기지 않았어요. 이 앱은 NHK와 관련이 없어요.
 - **단어·예문·문법·독해·청해**는 이 앱을 위해 새로 썼어요(CC BY-SA 4.0, `data/LICENSE-data.md`).
 - **읽기 대조**: [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html)(EDRDG, CC BY-SA 4.0). 사전 뜻은 쓰지 않고 읽기 확인에만 써요.
-- **JLPT 급수 목록**: [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks)(MIT) · 원본 tanos.co.uk(Jonathan Waller, CC BY). 단어·읽기·급수만 쓰고 한국어 뜻은 새로 썼어요. JLPT는 공식 단어 목록이 없어 비공식 추정 목록이에요.
+- **JLPT 급수 목록(N5·N4)**: [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks)(MIT) · 원본 tanos.co.uk(Jonathan Waller, CC BY). 단어·읽기·급수만 쓰고 한국어 뜻은 새로 썼어요. JLPT는 공식 단어 목록이 없어 비공식 추정 목록이에요.
 - **한자 읽기**: KANJIDIC(EDRDG, CC BY-SA 4.0) via [kanji-data](https://github.com/davidluzgouveia/kanji-data)(MIT). 한국어 훈음은 새로 썼어요. 문법 순서 참고: typed-japanese(MIT, 내용은 옮기지 않음).
 - **개발 도구**(앱에는 안 들어감): [kuroshiro](https://github.com/hexenq/kuroshiro)(MIT, 예문 후리가나), [yomiyasu](https://github.com/nanaism/yomiyasu)(MIT, 번역투 점검 목록 참고).
 - 짧은 레슨 · 연속 기록 · 퀘스트라는 학습 방식만 듀오링고를 참고했고, 이름 · 로고 · 캐릭터는 쓰지 않아요.
