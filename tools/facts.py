@@ -23,7 +23,7 @@ def facts():
         n = int(re.search(r"ch(\d+)\.js$", p).group(1))
         ch[n] = _const(p, "LESSONS")
     talk = [n for n in ch if n < 100]
-    jlpt = [n for n in ch if n > 100]
+    jlpt = [n for n in ch if 100 < n < 200]  # N5 (N4는 n4_* 칸)
     data = lambda f: os.path.join(ROOT, "data", f)
     words = list(csv.DictReader(open(data("words.csv"), encoding="utf-8")))
     grammar = json.load(open(data("jlpt-n5-grammar.json"), encoding="utf-8"))["points"]

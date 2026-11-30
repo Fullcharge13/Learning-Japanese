@@ -93,8 +93,9 @@ CONTEXT_POS = {"verb", "adv", "pron", "expr", "particle"}
 
 def test_context_words_have_examples():
     new = [r for r in load_jlpt() if not r["shared"]]
+    n4 = [r for r in load_jlpt(os.path.join(ROOT, "data", "jlpt-n4.csv")) if not r["shared"]]  # 예문 표에 N4 줄도 있음
     words = load_words(os.path.join(ROOT, "data", "words.csv")) + [
-        {"id": r["id"], "jp": r["jp"], "ko": r["ko"], "pos": r["pos"]} for r in new]
+        {"id": r["id"], "jp": r["jp"], "ko": r["ko"], "pos": r["pos"]} for r in new + n4]
     ex = load_examples(os.path.join(ROOT, "data", "examples.csv"), words)  # 형식·빈칸·후리가나 검사 포함
     miss = [r["jp"] for r in new if r["pos"] in CONTEXT_POS and r["id"] not in ex]
     assert not miss, "%d words without example: %s" % (len(miss), miss[:20])
