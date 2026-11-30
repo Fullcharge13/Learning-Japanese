@@ -397,11 +397,22 @@ def build_kanji_chapter(chapter, words=None, level="N5"):
     kw = kanji_words(words, allk)
     title = CHAPTER_TITLES[chapter]
     # 한 장 안에서 단어 하나는 한자 하나에만(天気를 天·気가 같이 쓰지 않게). 다른 단어가 없으면 그대로
-    taken, mine = set(), {}
+    # N4부터: 먼저 한자마다 하나씩, 남은 단어로 두 번째(研究처럼 두 한자가 한 단어만 가질 때 둘 다 문제를 갖게).
+    # N5는 처음 만든 규칙 그대로(생성물·저장된 이어 하기 기록 유지): 한자 순서대로 두 개씩
+    taken, mine = set(), {k["kanji"]: [] for k in ks}
+    for want in ((1, 2) if level != "N5" else ()):
+        for k in ks:
+            free = [w for w in kw[k["kanji"]] if plain(w["jp"]) not in taken]
+            if len(mine[k["kanji"]]) < want and free:
+                mine[k["kanji"]].append(free[0])
+                taken.add(plain(free[0]["jp"]))
     for k in ks:
-        ws = [w for w in kw[k["kanji"]] if plain(w["jp"]) not in taken] or kw[k["kanji"]][:1]
-        mine[k["kanji"]] = ws[:2]
-        taken |= {plain(w["jp"]) for w in ws[:2]}
+        if level == "N5":
+            ws = [w for w in kw[k["kanji"]] if plain(w["jp"]) not in taken] or kw[k["kanji"]][:1]
+            mine[k["kanji"]] = ws[:2]
+            taken |= {plain(w["jp"]) for w in ws[:2]}
+        elif not mine[k["kanji"]] and kw[k["kanji"]]:  # 남은 단어가 없으면 첫 단어를 같이 씀
+            mine[k["kanji"]] = kw[k["kanji"]][:1]
     used = [w for k in ks for w in mine[k["kanji"]]]
     readings, spellings = [kana(w["jp"]) for w in used], [plain(w["jp"]) for w in used]
     first = 1 + sum(len({k["unit"] for k in allk if k["chapter"] == c}) for c in range(L["kanji_from"], chapter))  # 한자 1~16 이어 매김
@@ -410,6 +421,10 @@ def build_kanji_chapter(chapter, words=None, level="N5"):
         unit_ks, items, cards = [k for k in ks if k["unit"] == u], [], []
         for k in unit_ks:
             ws = mine[k["kanji"]]
+            if not ws:  # 이 급수까지의 단어에 안 나오는 한자: 카드만(문제 없음)
+                on, kun = _kanji_readings(k)
+                cards.append({"jp": k["kanji"], "ko": "%s · 음 %s · 훈 %s" % (k["ko"], "·".join(on) or "-", "·".join(kun) or "-")})
+                continue
             a, b = ws[0], ws[1] if len(ws) > 1 else ws[0]
             cid = L["k"] + k["kanji"]
             why = lambda w: "%s = %s · %s %s" % (w["jp"], w["ko"], k["kanji"], k["ko"])
