@@ -15,15 +15,27 @@ export function jlptOpen(examIds, done) {
   return !!(examIds && examIds[1] && examIds[2] && d.has(examIds[1]) && d.has(examIds[2]));
 }
 
-/** N5 단어 중 끝낸 레슨(어느 길이든)에 나온 단어 수 */
-export function n5Learned(n5Ids, lessons, completed) {
+/** 급수(N4 설계 2026-11-30 §2): 장 번호 백의 자리 1 → N5, 2 → N4. 회화 장은 null */
+const LEVEL_OF = { 1: "N5", 2: "N4" };
+export const levelOf = (chapterId) => (trackOf(chapterId) === "jlpt" ? LEVEL_OF[Math.floor(Number(chapterId) / 100)] || null : null);
+export const levelOfLesson = (lessonId) => levelOf(parseInt(String(lessonId), 10));
+
+/** 처음 보이는 급수: 안 끝낸 레슨이 있는 가장 낮은 급수(N5 → N4 순), 다 끝냈으면 마지막 급수 */
+export function firstLevel(byLevel, completed) {
+  const d = new Set(completed || []);
+  const levels = Object.keys(byLevel || {});
+  return levels.find((lv) => (byLevel[lv] || []).some((l) => !d.has(l.id))) || levels[levels.length - 1] || "N5";
+}
+
+/** 급수 단어 중 끝낸 레슨(어느 길이든)에 나온 단어 수 */
+export function learnedOf(n5Ids, lessons, completed) {
   const d = new Set(completed || []);
   const got = new Set((lessons || []).filter((l) => d.has(l.id)).flatMap((l) => l.concepts || []));
   return (n5Ids || []).filter((id) => got.has(id)).length;
 }
 
-/** 이번에 처음 끝낸 레슨이 JLPT 길의 마지막 레슨이고, JLPT 레슨을 모두 끝냈을 때 */
-export function n5Finished(jlptLessons, completed, firstTime, lessonId) {
+/** 이번에 처음 끝낸 레슨이 그 급수의 마지막 레슨이고, 그 급수 레슨을 모두 끝냈을 때(급수 완주) */
+export function levelFinished(jlptLessons, completed, firstTime, lessonId) {
   const ls = jlptLessons || [];
   if (!firstTime || !ls.length || ls[ls.length - 1].id !== lessonId) return false;
   const d = new Set(completed || []);
@@ -39,9 +51,9 @@ export function nextInTrack(talkLessons, completed, lessonId) {
 }
 
 /** 화면에 보이는 장 번호: JLPT 장은 급수 안 번호(101 → 1) */
-export const chapterNo = (chapterId) => (trackOf(chapterId) === "jlpt" ? Number(chapterId) - JLPT_FROM : Number(chapterId));
+export const chapterNo = (chapterId) => (trackOf(chapterId) === "jlpt" ? Number(chapterId) % 100 : Number(chapterId));
 /** 화면에 보이는 레슨 번호: "101-3" → "1-3" (회화 레슨은 그대로) */
 export function shortLessonId(id) {
   const m = /^(\d+)-(.+)$/.exec(String(id));
-  return m && trackOf(+m[1]) === "jlpt" ? `${+m[1] - JLPT_FROM}-${m[2]}` : String(id);
+  return m && trackOf(+m[1]) === "jlpt" ? `${chapterNo(+m[1])}-${m[2]}` : String(id);
 }

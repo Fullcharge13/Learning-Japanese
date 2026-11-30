@@ -6,7 +6,7 @@ import { yukiImg } from "../yuki.js";
 import { esc, icon, celebrate, MILESTONE_REWARD } from "./dom.js";
 import { badgeArt } from "./badges.js";
 import { courseJustFinished } from "../curriculum.js";
-import { n5Finished, shortLessonId } from "../track.js";
+import { levelFinished, shortLessonId } from "../track.js";
 import { isAdvancedLesson } from "../advanced.js";
 
 export function render(root, ctx, params = {}) {
@@ -17,7 +17,7 @@ export function render(root, ctx, params = {}) {
   const adv = !review && isAdvancedLesson(lesson);
   const finished = !review && courseJustFinished({ chapters: ctx.chapters, completed: ctx.save.completed_lessons, firstTime: r.firstTime, lessonId: r.lessonId });
   const jlptLesson = !review && lesson && ctx.trackOfLesson(lesson.id) === "jlpt";
-  const n5Done = jlptLesson && n5Finished(ctx.jlptLessons, ctx.save.completed_lessons, r.firstTime, r.lessonId);
+  const n5Done = jlptLesson && levelFinished(ctx.jlptLessons, ctx.save.completed_lessons, r.firstTime, r.lessonId);
   const line = ctx.say(finished ? "course_done" : "lesson_done", { xp: r.xp }); // course_done 대사는 회화 과정(24과) 완주용
   const streakLine = r.streakUp || r.milestone ? ctx.say("streak_up", { streak: r.streak }) : null;
   const bytes = r.totalBytes ?? (r.lessonBytes + r.questBytes + (r.milestoneBytes || 0));

@@ -9,7 +9,7 @@ import { finishLesson } from "./finish.js";
 import { createPersist } from "./persist.js";
 import { readResume, writeResume, clearResume, moveResumeId } from "./resume.js";
 import { gateCompleted } from "./devgate.js";
-import { trackOf, trackOfLesson, trackChapters, jlptOpen, n5Learned, nextInTrack } from "./track.js";
+import { trackOf, trackOfLesson, trackChapters, jlptOpen, learnedOf, nextInTrack } from "./track.js";
 import { N5_IDS } from "../data/jlpt.js";
 import { readDevFlag, setDevMode, markDev, keysFor } from "./devmode.js";
 import { createLessonData, chaptersForConcepts } from "./lessondata.js";
@@ -241,7 +241,7 @@ const ctx = {
   get jlptChapters() { return trackChapters(app.chapters, "jlpt"); },
   get jlptLessons() { return trackLessons("jlpt"); },
   jlptOpen: () => jlptIsOpen(),
-  n5Learned: () => n5Learned(N5_IDS, app.lessons, app.save.completed_lessons),
+  n5Learned: () => learnedOf(N5_IDS, app.lessons, app.save.completed_lessons),
   n5Total: N5_IDS.length,
   trackOf, trackOfLesson,
   get advanced() { return app.advanced; },
