@@ -41,9 +41,14 @@ JLPT_TITLES = {101: ("숫자·조수사", "숫자"), 102: ("날짜·요일·시�
                112: ("동사 1", "동사"), 113: ("동사 2", "동사"), 114: ("지시어·의문사·부사·인사말", "기본 말"),
                115: ("문법 1", "문법"), 116: ("문법 2", "문법"), 117: ("문법 3", "문법"),
                118: ("한자 1", "한자"), 119: ("한자 2", "한자"), 120: ("문법 4", "문법"),
-               121: ("문법 5", "문법"), 122: ("독해", "독해"), 123: ("청해", "청해"), 124: ("모의고사", "모의고사")}
+               121: ("문법 5", "문법"), 122: ("독해", "독해"), 123: ("청해", "청해"), 124: ("모의고사", "모의고사"),
+               # N4(N4 설계 2026-11-30 §4-2): 201~214 단어
+               201: ("사람·관계", "사람"), 202: ("몸·건강·병원", "건강"), 203: ("집·생활", "생활"), 204: ("음식·요리", "요리"),
+               205: ("거리·교통", "교통"), 206: ("학교·공부", "공부"), 207: ("일·회사·사회", "일"), 208: ("쇼핑·돈", "쇼핑"),
+               209: ("자연·날씨", "자연"), 210: ("취미·여행", "취미"), 211: ("형용사", "형용사"), 212: ("동사 1", "동사"),
+               213: ("동사 2", "동사"), 214: ("부사·접속·표현", "표현")}
 for _n, (_long, _short) in JLPT_TITLES.items():
-    CHAPTER_TITLES[_n] = "N5 · %d장 %s" % (_n - 100, _long)
+    CHAPTER_TITLES[_n] = "N%d · %d장 %s" % (6 - _n // 100, _n % 100, _long)  # 1xx → N5, 2xx → N4
 
 RUBY = re.compile(r"([㐀-鿿々〆ヶ]+)\{([^{}]+)\}")
 KANA = re.compile(r"^[ぁ-ゟ゠-ヿー]+$")
@@ -530,11 +535,18 @@ def jlpt_words(base):
     from jlpt_n5 import load_jlpt
     by = {w["id"]: w for w in base}
     out = []
-    for n, r in enumerate(load_jlpt(), start=1):
-        w = dict(by[r["id"]]) if r["shared"] else {"id": r["id"], "jp": r["jp"], "ko": r["ko"], "pos": r["pos"], "note": r["note"], "twin": ""}
-        w.update(chapter=r["chapter"], unit=r["unit"], seq=100000 + n, shared=r["shared"])
-        out.append(w)
+    for level, path in ((1, JLPT_N5_FILE), (2, JLPT_N4_FILE)):
+        if not os.path.exists(path):
+            continue
+        for n, r in enumerate(load_jlpt(path), start=1):
+            w = dict(by[r["id"]]) if r["shared"] else {"id": r["id"], "jp": r["jp"], "ko": r["ko"], "pos": r["pos"], "note": r["note"], "twin": ""}
+            w.update(chapter=r["chapter"], unit=r["unit"], seq=level * 100000 + n, shared=r["shared"])
+            out.append(w)
     return out
+
+
+JLPT_N5_FILE = os.path.join(ROOT, "data", "jlpt-n5.csv")
+JLPT_N4_FILE = os.path.join(ROOT, "data", "jlpt-n4.csv")
 
 
 def main(out_dir=None, words_file=None, concepts_file=None, examples_file=None, jlpt_file=None):
@@ -553,7 +565,8 @@ def main(out_dir=None, words_file=None, concepts_file=None, examples_file=None, 
     grammar = load_grammar() if jlpt else []
     extra = {ch: (lambda ch=ch: build_grammar_chapter(grammar, ch)) for ch in sorted({p["chapter"] for p in grammar})}
     if jlpt:
-        extra.update({ch: (lambda ch=ch: build_kanji_chapter(ch, words)) for ch in sorted({k["chapter"] for k in load_kanji()})})
+        n5_words = [w for w in words if w["chapter"] < 200]  # N5 한자 문제는 N5까지의 단어에서(N4가 들어와도 N5 그대로)
+        extra.update({ch: (lambda ch=ch: build_kanji_chapter(ch, n5_words)) for ch in sorted({k["chapter"] for k in load_kanji()})})
     mock = load_mock() if jlpt else None
     reading = load_reading() if jlpt else None
     if jlpt:
@@ -584,7 +597,9 @@ def main(out_dir=None, words_file=None, concepts_file=None, examples_file=None, 
         with open(jlpt_file or os.path.join(ROOT, "data", "jlpt.js"), "w", encoding="utf-8") as f:
             f.write(HEADER.replace("레슨", "JLPT 단어 목록"))
             f.write("// N5_IDS: JLPT N5 단어 표(data/jlpt-n5.csv)의 단어 id, 표 순서. 「N5 단어 N개 중 M개 배웠어요」의 기준\n")
-            f.write("export const N5_IDS = %s;\n" % json.dumps([w["id"] for w in jlpt], ensure_ascii=False))
+            f.write("export const N5_IDS = %s;\n" % json.dumps([w["id"] for w in jlpt if w["chapter"] < 200], ensure_ascii=False))
+            f.write("// N4_IDS: JLPT N4 단어 표(data/jlpt-n4.csv)의 단어 id, 표 순서\n")
+            f.write("export const N4_IDS = %s;\n" % json.dumps([w["id"] for w in jlpt if 200 < w["chapter"] < 300], ensure_ascii=False))
     print("%d words, %d lessons" % (len(words), total))
 
 
