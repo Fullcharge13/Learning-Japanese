@@ -1275,6 +1275,20 @@ def test_badges_lessons_split():
         assert not a.errors, a.errors
 
 
+def test_badges_jlpt_all_levels():
+    """배지 화면 JLPT 수는 모든 급수 합: N5를 다 끝내 첫 급수가 N4여도 N5 진도가 0으로 보이지 않음"""
+    seed = _kana_done_save()
+    n5 = _lesson_ids(range(101, 125)); n4 = _lesson_ids(range(201, 227))
+    seed["completed_lessons"] = seed["completed_lessons"] + n5
+    with App("iPhone 17", save=seed) as a:
+        a.start()
+        a.page.click('[data-go="badges"]')
+        a.page.wait_for_selector(".screen.badges")
+        txt = a.page.inner_text(".screen.badges")
+        assert "JLPT %d/%d" % (len(n5), len(n5) + len(n4)) in txt, txt
+        assert not a.errors, a.errors
+
+
 def test_jlpt_grammar_lesson():
     """문법 레슨(115-1): 설명 카드, 빈칸 문제, 문장 만들기 카드에 후리가나, 끝까지 풀림"""
     with App("iPhone 17") as a:

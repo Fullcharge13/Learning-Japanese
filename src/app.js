@@ -256,6 +256,7 @@ const ctx = {
   // JLPT: 보고 있는 급수의 장·레슨(jlpt 화면). 급수를 콕 집을 때는 level*
   get jlptChapters() { return ctx.levelChapters(jlptLevelNow()); },
   get jlptLessons() { return levelLessons(jlptLevelNow()); },
+  get allJlptLessons() { return trackLessons("jlpt"); },  // 배지 화면: 모든 급수 합
   jlptOpen: () => jlptIsOpen(),
   get jlptLevel() { return jlptLevelNow(); },
   setJlptLevel(lv) { if (jlptLevels().includes(lv)) app.jlptLevel = lv; },
