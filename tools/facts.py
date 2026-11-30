@@ -40,6 +40,9 @@ def facts():
         "jlpt_chapters": len(jlpt),
         "jlpt_lessons": sum(len(ch[n]) for n in jlpt),
         "n5_words": len(_const(data("jlpt.js"), "N5_IDS")),
+        "n4_words": len(_const(data("jlpt.js"), "N4_IDS")),
+        "n4_chapters": len([n for n in ch if 200 < n < 300]),
+        "n4_lessons": sum(len(ch[n]) for n in ch if 200 < n < 300),
         "grammar": len(grammar),
         "kanji": len(kanji),
         "reading": len(reading),
@@ -55,7 +58,7 @@ def readme_phrases(f):
     return ["레슨 %d개" % f["talk_lessons"], "N5 단어 %d개" % f["n5_words"], "문법 %d항목" % f["grammar"],
             "한자 %d자" % f["kanji"], "독해 %d편" % f["reading"], "청해 %d문제" % f["listening"],
             "모의고사 %d회" % f["mock"], "JLPT 레슨 %d개" % f["jlpt_lessons"], "배지 %d개" % f["badges"],
-            "축제 의상 %d벌" % f["outfits"]]
+            "축제 의상 %d벌" % f["outfits"], "N4 단어 %d개" % f["n4_words"]]
 
 
 if __name__ == "__main__":

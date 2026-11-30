@@ -15,6 +15,7 @@ def test_facts_from_data():
     assert f["n5_words"] == 673 and f["grammar"] == 30 and f["kanji"] == 79
     assert f["reading"] == 12 and f["listening"] == 20 and f["mock"] == 3
     assert f["jlpt_lessons"] == 170 and f["badges"] == 11 and f["outfits"] == 15
+    assert f["n4_words"] == 628 and f["n4_chapters"] >= 14
 
 
 def test_readme_numbers_match_data():
