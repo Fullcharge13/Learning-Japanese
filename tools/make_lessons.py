@@ -46,7 +46,10 @@ JLPT_TITLES = {101: ("숫자·조수사", "숫자"), 102: ("날짜·요일·시�
                201: ("사람·관계", "사람"), 202: ("몸·건강·병원", "건강"), 203: ("집·생활", "생활"), 204: ("음식·요리", "요리"),
                205: ("거리·교통", "교통"), 206: ("학교·공부", "공부"), 207: ("일·회사·사회", "일"), 208: ("쇼핑·돈", "쇼핑"),
                209: ("자연·날씨", "자연"), 210: ("취미·여행", "취미"), 211: ("형용사", "형용사"), 212: ("동사 1", "동사"),
-               213: ("동사 2", "동사"), 214: ("부사·접속·표현", "표현")}
+               213: ("동사 2", "동사"), 214: ("부사·접속·표현", "표현"),
+               215: ("문법 1", "문법"), 216: ("문법 2", "문법"), 217: ("문법 3", "문법"), 218: ("문법 4", "문법"), 219: ("문법 5", "문법"),
+               220: ("한자 1", "한자"), 221: ("한자 2", "한자"), 222: ("한자 3", "한자"), 223: ("한자 4", "한자"),
+               224: ("독해", "독해"), 225: ("청해", "청해"), 226: ("모의고사", "모의고사")}
 for _n, (_long, _short) in JLPT_TITLES.items():
     CHAPTER_TITLES[_n] = "N%d · %d장 %s" % (6 - _n // 100, _n % 100, _long)  # 1xx → N5, 2xx → N4
 
@@ -329,6 +332,21 @@ def build_grammar_chapter(points, chapter):
     return {"CHAPTER": {"id": chapter, "title": title}, "LESSONS": lessons}
 
 
+# ---- 급수 표(N4 설계 2026-11-30 §5): 원본 파일·장 번호·개념 접두. N5 값은 지금 그대로(생성물 바이트 유지) ----
+def _data(f):
+    return os.path.join(ROOT, "data", f)
+
+
+LEVELS = {
+    "N5": {"grammar": _data("jlpt-n5-grammar.json"), "kanji": _data("jlpt-n5-kanji.csv"), "kanji_from": 118, "k": "k5-",
+           "reading": _data("jlpt-n5-reading.json"), "listening": _data("jlpt-n5-listening.json"), "mock": _data("jlpt-n5-mock.json"),
+           "reading_ch": 122, "listening_ch": 123, "mock_ch": 124, "m": "m5-", "tag": ""},
+    "N4": {"grammar": _data("jlpt-n4-grammar.json"), "kanji": _data("jlpt-n4-kanji.csv"), "kanji_from": 220, "k": "k4-",
+           "reading": _data("jlpt-n4-reading.json"), "listening": _data("jlpt-n4-listening.json"), "mock": _data("jlpt-n4-mock.json"),
+           "reading_ch": 224, "listening_ch": 225, "mock_ch": 226, "m": "m4-", "tag": "N4 · "},
+}
+
+
 # ---- N5 한자(118~119장, N5 완성 설계 §5): 훈음 data/jlpt-n5-kanji.csv, 읽기 vendor/kanji/n5.json(KANJIDIC) ----
 KANJI_FILE = os.path.join(ROOT, "data", "jlpt-n5-kanji.csv")
 
@@ -339,7 +357,7 @@ def load_kanji(path=KANJI_FILE):
                 for r in csv.DictReader(f)]
 
 
-def kanji_words(words=None):
+def kanji_words(words=None, ks=None):
     """한자 → 그 한자를 쓰는 JLPT 단어(짧은 것부터). 문제에 쓸 단어 후보"""
     if words is None:
         words = jlpt_words(load_words(os.path.join(ROOT, "data", "words.csv")))
@@ -349,7 +367,7 @@ def kanji_words(words=None):
         readings.setdefault(plain(w["jp"]), set()).add(kana(w["jp"]))
     skip = {p for p, r in readings.items() if len(r) > 1} | {"一月", "沢山", "毎月"}  # 沢山: 当て字(보통 かな), 毎月: まいつき·まいげつ 둘 다 흔함
     out = {}
-    for k in load_kanji():
+    for k in ks or load_kanji():
         cands = [w for w in words if k["kanji"] in plain(w["jp"]) and w["pos"] != "kana" and KANA.match(kana(w["jp"]))
                  and plain(w["jp"]) not in skip]
         uniq = {}
@@ -360,9 +378,8 @@ def kanji_words(words=None):
     return out
 
 
-def _kanji_readings(k):
-    """카드에 보일 N5 읽기: data/jlpt-n5-kanji.csv의 손으로 고른 칸(음 가타카나, 훈 오쿠리가나 괄호). KANJIDIC 앞 두 읽기는 드문 읽기가 섞여서"""
-    r = next(x for x in load_kanji() if x["kanji"] == k)
+def _kanji_readings(r):
+    """카드에 보일 읽기: 한자 표(data/jlpt-n*-kanji.csv)의 손으로 고른 칸(음 가타카나, 훈 오쿠리가나 괄호). KANJIDIC 앞 두 읽기는 드문 읽기가 섞여서"""
     return [x for x in r["on"].split("·") if x != "-"], [x for x in r["kun"].split("·") if x != "-"]
 
 
@@ -373,9 +390,11 @@ def _pick(answer, cands, seed):
     return [answer] + pool[:3] if len(pool) >= 3 else None
 
 
-def build_kanji_chapter(chapter, words=None):
-    ks = [k for k in load_kanji() if k["chapter"] == chapter]
-    kw = kanji_words(words)
+def build_kanji_chapter(chapter, words=None, level="N5"):
+    L = LEVELS[level]
+    allk = load_kanji(L["kanji"])
+    ks = [k for k in allk if k["chapter"] == chapter]
+    kw = kanji_words(words, allk)
     title = CHAPTER_TITLES[chapter]
     # 한 장 안에서 단어 하나는 한자 하나에만(天気를 天·気가 같이 쓰지 않게). 다른 단어가 없으면 그대로
     taken, mine = set(), {}
@@ -385,14 +404,14 @@ def build_kanji_chapter(chapter, words=None):
         taken |= {plain(w["jp"]) for w in ws[:2]}
     used = [w for k in ks for w in mine[k["kanji"]]]
     readings, spellings = [kana(w["jp"]) for w in used], [plain(w["jp"]) for w in used]
-    first = 1 + sum(len({k["unit"] for k in load_kanji() if k["chapter"] == c}) for c in range(118, chapter))  # 한자 1~16 이어 매김
+    first = 1 + sum(len({k["unit"] for k in allk if k["chapter"] == c}) for c in range(L["kanji_from"], chapter))  # 한자 1~16 이어 매김
     lessons, pool = [], []
     for u in sorted({k["unit"] for k in ks}):
         unit_ks, items, cards = [k for k in ks if k["unit"] == u], [], []
         for k in unit_ks:
             ws = mine[k["kanji"]]
             a, b = ws[0], ws[1] if len(ws) > 1 else ws[0]
-            cid = "k5-" + k["kanji"]
+            cid = L["k"] + k["kanji"]
             why = lambda w: "%s = %s · %s %s" % (w["jp"], w["ko"], k["kanji"], k["ko"])
             ro = _pick(kana(a["jp"]), readings, cid + ":r")
             wo = _pick(plain(b["jp"]), spellings, cid + ":w")
@@ -402,7 +421,7 @@ def build_kanji_chapter(chapter, words=None):
             if wo:
                 items.append({"type": "choice", "kind": "kanji-write", "concept": cid, "q": "「%s」 한자로 쓰면?" % kana(b["jp"]),
                               "options": wo, "answer": 0, "explain": why(b), "say": b["jp"]})
-            on, kun = _kanji_readings(k["kanji"])
+            on, kun = _kanji_readings(k)
             cards.append({"jp": k["kanji"], "ko": "%s · 음 %s · 훈 %s · 예: %s" % (k["ko"], "·".join(on) or "-", "·".join(kun) or "-", plain(a["jp"]))})
         items.sort(key=lambda it: it["kind"] != "kanji-read")  # 읽기 먼저 다, 표기는 뒤에(같은 단어가 바로 붙지 않게)
         pool += items
@@ -424,8 +443,8 @@ def load_reading(path=READING_FILE):
         return json.load(f)
 
 
-def reading_concepts(d, chapter=122):
-    return [{"id": p["id"], "name": "독해 · " + p["title"], "chapter": chapter} for p in d["passages"]]
+def reading_concepts(d, chapter=122, tag=""):
+    return [{"id": p["id"], "name": "독해 · " + tag + p["title"], "chapter": chapter} for p in d["passages"]]
 
 
 def build_reading_chapter(d, chapter=122):
@@ -452,8 +471,8 @@ def load_listening(path=LISTENING_FILE):
         return json.load(f)
 
 
-def listening_concepts(d, chapter=123):
-    return [{"id": i["id"], "name": "청해 · %d" % n, "chapter": chapter} for n, i in enumerate(d["items"], 1)]
+def listening_concepts(d, chapter=123, tag=""):
+    return [{"id": i["id"], "name": "청해 · %s%d" % (tag, n), "chapter": chapter} for n, i in enumerate(d["items"], 1)]
 
 
 def _listening_item(i):
@@ -494,25 +513,28 @@ def _mock_reading(p):
              "options": q["options"], "answer": 0, "explain": p["ko"], "say": q["q"]} for q in p["questions"]]
 
 
-def _mock_listen(n, it):
+def _mock_listen(n, it, m="m5-"):
     meaning = it["ask"] == "meaning"
-    return {"type": "choice", "kind": "listen", "concept": "m5-l%02d" % n, "qSay": True,
+    return {"type": "choice", "kind": "listen", "concept": "%sl%02d" % (m, n), "qSay": True,
             "q": "잘 듣고 뜻을 골라요" if meaning else "잘 듣고 알맞은 대답을 골라요",
             "options": it["options"], "answer": 0, "explain": "%s %s %s" % (it["jp"], "=" if meaning else "→", it["options"][0]), "say": it["jp"]}
 
 
-def mock_concepts(mock):
-    return ([{"id": p["id"], "name": "모의고사 · 독해 %d" % n, "chapter": 124} for n, p in enumerate(mock["reading"], 1)]
-            + [{"id": "m5-l%02d" % n, "name": "모의고사 · 청해 %d" % n, "chapter": 124} for n in range(1, len(mock["listening"]) + 1)])
+def mock_concepts(mock, level="N5"):
+    L = LEVELS[level]
+    ch, t = L["mock_ch"], L["tag"]
+    return ([{"id": p["id"], "name": "모의고사 · %s독해 %d" % (t, n), "chapter": ch} for n, p in enumerate(mock["reading"], 1)]
+            + [{"id": "%sl%02d" % (L["m"], n), "name": "모의고사 · %s청해 %d" % (t, n), "chapter": ch} for n in range(1, len(mock["listening"]) + 1)])
 
 
-def build_mock_chapter(built, mock, chapter=124):
-    """built: 장 번호 → 만든 장(101~119). 꼴마다 문제를 한 번 섞어 회마다 다른 조각을 쓴다(겹침 없음)"""
-    src = [it for ch, d in built.items() if 100 < ch < chapter for l in d["LESSONS"] if not l.get("isExam") for it in l["items"]]
+def build_mock_chapter(built, mock, chapter=124, level="N5"):
+    """built: 장 번호 → 만든 장. 같은 급수 앞 장(N5 101~123, N4 201~225)에서 꼴마다 문제를 한 번 섞어 회마다 다른 조각을 쓴다(겹침 없음)"""
+    lo = chapter // 100 * 100
+    src = [it for ch, d in built.items() if lo < ch < chapter for l in d["LESSONS"] if not l.get("isExam") for it in l["items"]]
     kind = lambda it: it.get("kind") or ("context" if it["type"] == "choice" and it.get("sentence") else None)
     pools = {k: random.Random("mock:" + k).sample([it for it in src if kind(it) == k], k=len([it for it in src if kind(it) == k]))
              for k, _ in MOCK_MIX}
-    listen = [_mock_listen(n, it) for n, it in enumerate(mock["listening"], 1)]
+    listen = [_mock_listen(n, it, LEVELS[level]["m"]) for n, it in enumerate(mock["listening"], 1)]
     # 뜻 고르기·대답 고르기를 회마다 고르게: 꼴마다 회 수로 나눠 차례로(뜻 4 + 대답 2)
     by = [[x for x, src in zip(listen, mock["listening"]) if src["ask"] == a] for a in ("meaning", "reply")]
     listen = [x for r in range(MOCK_ROUNDS) for g in by for x in g[r * len(g) // MOCK_ROUNDS:(r + 1) * len(g) // MOCK_ROUNDS]]
@@ -523,7 +545,7 @@ def build_mock_chapter(built, mock, chapter=124):
         items = [dict(it) for k, n in MOCK_MIX for it in pools[k][r * n:(r + 1) * n]]
         items += _mock_reading(mock["reading"][r]) + listen[r * per:(r + 1) * per]
         lessons.append({"id": "%d-%d" % (chapter, r + 1), "chapter": chapter, "title": "모의고사 %d" % (r + 1),
-                        "goal": "N5 시험 꼴로 풀어 보기", "summary": [], "isExam": True, "cards": [], "items": items})
+                        "goal": "%s 시험 꼴로 풀어 보기" % level, "summary": [], "isExam": True, "cards": [], "items": items})
     return {"CHAPTER": {"id": chapter, "title": title}, "LESSONS": lessons}
 
 
@@ -562,19 +584,33 @@ def main(out_dir=None, words_file=None, concepts_file=None, examples_file=None, 
     examples = load_examples(examples_file, words) if examples_file and os.path.exists(examples_file) else {}
     os.makedirs(out_dir, exist_ok=True)
     total = 0
-    grammar = load_grammar() if jlpt else []
-    extra = {ch: (lambda ch=ch: build_grammar_chapter(grammar, ch)) for ch in sorted({p["chapter"] for p in grammar})}
-    if jlpt:
-        n5_words = [w for w in words if w["chapter"] < 200]  # N5 한자 문제는 N5까지의 단어에서(N4가 들어와도 N5 그대로)
-        extra.update({ch: (lambda ch=ch: build_kanji_chapter(ch, n5_words)) for ch in sorted({k["chapter"] for k in load_kanji()})})
-    mock = load_mock() if jlpt else None
-    reading = load_reading() if jlpt else None
-    if jlpt:
-        extra[122] = lambda: build_reading_chapter(reading)
-        listening = load_listening()
-        extra[123] = lambda: build_listening_chapter(listening)
-    if jlpt:
-        extra[124] = lambda: build_mock_chapter(made, mock)  # 앞 장이 다 만들어진 뒤(정렬 순서상 마지막)
+    # JLPT 급수마다(N4 설계 §5): 원본 파일이 있는 장만 만든다. 모의고사는 같은 급수 앞 장이 다 만들어진 뒤(정렬상 마지막)
+    extra, names_extra = {}, []
+    for lv, L in (LEVELS.items() if jlpt else []):
+        lo = 100 if lv == "N5" else 200
+        lv_words = [w for w in words if w["chapter"] < lo + 100]  # 한자 문제는 그 급수까지의 단어에서(N5는 N4가 들어와도 그대로)
+        if os.path.exists(L["grammar"]):
+            g = load_grammar(L["grammar"])
+            extra.update({ch: (lambda ch=ch, g=g: build_grammar_chapter(g, ch)) for ch in sorted({p["chapter"] for p in g})})
+            names_extra += [{"id": p["id"], "name": "문법 · %s%s" % (L["tag"], p["title"]), "chapter": p["chapter"]} for p in g]
+        if os.path.exists(L["kanji"]):
+            ks = load_kanji(L["kanji"])
+            extra.update({ch: (lambda ch=ch, lw=lv_words, lv=lv: build_kanji_chapter(ch, lw, lv)) for ch in sorted({k["chapter"] for k in ks})})
+            names_extra += [{"id": L["k"] + k["kanji"], "name": "한자 · %s%s %s" % (L["tag"], k["kanji"], k["ko"]), "chapter": k["chapter"]} for k in ks]
+        mk = load_mock(L["mock"]) if os.path.exists(L["mock"]) else None
+        if os.path.exists(L["reading"]):
+            rd = load_reading(L["reading"])
+            extra[L["reading_ch"]] = lambda rd=rd, ch=L["reading_ch"]: build_reading_chapter(rd, ch)
+        if os.path.exists(L["listening"]):
+            li = load_listening(L["listening"])
+            extra[L["listening_ch"]] = lambda li=li, ch=L["listening_ch"]: build_listening_chapter(li, ch)
+        if mk:
+            extra[L["mock_ch"]] = lambda mk=mk, ch=L["mock_ch"], lv=lv: build_mock_chapter(made, mk, ch, lv)
+            names_extra += mock_concepts(mk, lv)
+        if os.path.exists(L["reading"]):
+            names_extra += reading_concepts(rd, L["reading_ch"], L["tag"])
+        if os.path.exists(L["listening"]):
+            names_extra += listening_concepts(li, L["listening_ch"], L["tag"])
     made = {}
     for ch in sorted({w["chapter"] for w in words} | set(extra)):
         data = made[ch] = extra[ch]() if ch in extra else build_chapter(words, ch, examples)
@@ -588,10 +624,7 @@ def main(out_dir=None, words_file=None, concepts_file=None, examples_file=None, 
         f.write(HEADER.replace("레슨", "단어 이름표"))
         names = [{"id": w["id"], "name": "%s · %s" % (w["jp"], w["ko"]), "chapter": w["chapter"]}
                  for w in words if not w.get("shared")]  # 겹치는 단어는 회화 길의 원래 장으로 한 번만
-        names += [{"id": p["id"], "name": "문법 · %s" % p["title"], "chapter": p["chapter"]} for p in grammar]
-        if jlpt:
-            names += [{"id": "k5-" + k["kanji"], "name": "한자 · %s %s" % (k["kanji"], k["ko"]), "chapter": k["chapter"]} for k in load_kanji()]
-            names += mock_concepts(mock) + reading_concepts(reading) + listening_concepts(listening)
+        names += names_extra
         f.write("export const CONCEPTS = [\n%s\n];\n" % ",\n".join("  " + json.dumps(n, ensure_ascii=False) for n in names))
     if jlpt:
         with open(jlpt_file or os.path.join(ROOT, "data", "jlpt.js"), "w", encoding="utf-8") as f:
