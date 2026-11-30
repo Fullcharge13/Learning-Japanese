@@ -23,7 +23,7 @@ export const OFFLINE_LINE = "이 레슨은 인터넷이 될 때 한 번 열어�
 export const STALE_LINE = "새 판이 나왔어요. 눌러서 새로 고쳐요";
 
 /** 화면에 보이는 레슨 번호: JLPT는 「N5 · 1-3」 */
-const lessonTag = (ctx, id) => (ctx.trackOfLesson(id) === "jlpt" ? `N5 · ${shortLessonId(id)}` : id);
+const lessonTag = (ctx, id) => (ctx.trackOfLesson(id) === "jlpt" ? `${ctx.levelOfLesson(id)} · ${shortLessonId(id)}` : id);
 
 function shuffle(arr) {
   const a = arr.slice();

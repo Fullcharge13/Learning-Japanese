@@ -17,7 +17,8 @@ export function render(root, ctx, params = {}) {
   const adv = !review && isAdvancedLesson(lesson);
   const finished = !review && courseJustFinished({ chapters: ctx.chapters, completed: ctx.save.completed_lessons, firstTime: r.firstTime, lessonId: r.lessonId });
   const jlptLesson = !review && lesson && ctx.trackOfLesson(lesson.id) === "jlpt";
-  const n5Done = jlptLesson && levelFinished(ctx.jlptLessons, ctx.save.completed_lessons, r.firstTime, r.lessonId);
+  const lv = jlptLesson && ctx.levelOfLesson(lesson.id);
+  const n5Done = jlptLesson && levelFinished(ctx.levelLessons(lv), ctx.save.completed_lessons, r.firstTime, r.lessonId);
   const line = ctx.say(finished ? "course_done" : "lesson_done", { xp: r.xp }); // course_done 대사는 회화 과정(24과) 완주용
   const streakLine = r.streakUp || r.milestone ? ctx.say("streak_up", { streak: r.streak }) : null;
   const bytes = r.totalBytes ?? (r.lessonBytes + r.questBytes + (r.milestoneBytes || 0));
@@ -30,8 +31,8 @@ export function render(root, ctx, params = {}) {
     <main>
       <div class="done-hero">
         <div class="ria-wrap big jump">${yukiImg({ face: "done", item: ctx.save.item, size: 150 })}<span class="sfx" aria-hidden="true">짠!</span></div>
-        <h1>${review ? "복습 끝!" : finished ? "모두 끝!" : n5Done ? "N5 완주!" : adv ? esc(`${lesson.id} 심화 끝!`)
-          : jlptLesson ? esc(`N5 · ${shortLessonId(lesson.id)} 끝!`) : esc(`${lesson.id} 끝!`)}</h1>
+        <h1>${review ? "복습 끝!" : finished ? "모두 끝!" : n5Done ? `${lv} 완주!` : adv ? esc(`${lesson.id} 심화 끝!`)
+          : jlptLesson ? esc(`${lv} · ${shortLessonId(lesson.id)} 끝!`) : esc(`${lesson.id} 끝!`)}</h1>
         <p class="bubble center">${ruby(line.text)}</p>
       </div>
       ${r.milestone ? `<p class="milestone">${icon("flame")}<span>${esc(`${r.milestone}일 연속! ${MILESTONE_REWARD[r.milestone] || ""}`)}</span></p>` : ""}
@@ -52,7 +53,10 @@ export function render(root, ctx, params = {}) {
     </main>
     <footer class="lesson-foot"><button class="btn primary wide" id="home">계속</button></footer>
   </div>`;
-  root.querySelector("#home").addEventListener("click", () => ctx.show(params.from || (jlptLesson ? "jlpt" : "home"))); // 시작한 화면으로
+  root.querySelector("#home").addEventListener("click", () => { // 시작한 화면으로(JLPT면 그 레슨의 급수 화면)
+    if (lv) ctx.setJlptLevel(lv);
+    ctx.show(params.from || (jlptLesson ? "jlpt" : "home"));
+  });
   (async () => {
     if (r.milestone) {
       ctx.sound.play("levelup");

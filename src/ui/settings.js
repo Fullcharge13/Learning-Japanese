@@ -59,34 +59,33 @@ function courseCard(ctx) {
 /** JLPT 학습 내용(JLPT 설계 §3-4): 장마다 끝낸 레슨 수. 펼치기 없이 한 줄씩 */
 const JLPT_SHOWN = 3; // 설정 JLPT 목록은 앞 3장만 보이고 나머지는 「더보기」
 
-function jlptCard(ctx) {
-  const chs = ctx.jlptChapters;
+function jlptCard(ctx, lv) {
+  const chs = ctx.levelChapters(lv);
   if (!chs.length) return "";
   const d = new Set(ctx.save.completed_lessons);
   const more = chs.length - JLPT_SHOWN;
-  return `<section class="panel course jlpt-course" aria-labelledby="jlpt-course-title">
-    <h2 id="jlpt-course-title">JLPT N5</h2>
-    <p class="course-sum">N5 단어 ${ctx.n5Total}개 중 <b>${ctx.n5Learned()}</b>개 배움</p>
-    <ul class="course-chapters" id="jlpt-chapters">${chs.map((ch, i) => {
+  const sfx = lv === "N5" ? "" : "-" + lv.toLowerCase(); // N5는 예전 id 그대로
+  return `<section class="panel course jlpt-course" aria-labelledby="jlpt-course-title${sfx}">
+    <h2 id="jlpt-course-title${sfx}">JLPT ${lv}</h2>
+    <p class="course-sum">${lv} 단어 ${ctx.levelTotal(lv)}개 중 <b>${ctx.levelLearned(lv)}</b>개 배움</p>
+    <ul class="course-chapters" id="jlpt-chapters${sfx}">${chs.map((ch, i) => {
       const done = ch.lessons.filter((l) => d.has(l.id)).length;
       return `<li${i >= JLPT_SHOWN ? " hidden" : ""}><div class="ch-row static"><span class="ch-no">${chapterNo(ch.id)}</span>
-        <span class="ch-main"><b>${esc(ch.title.replace(/^N5 · \d+장 /, ""))}</b></span>
+        <span class="ch-main"><b>${esc(ch.title.replace(/^N\d · \d+장 /, ""))}</b></span>
         <span class="ch-side"><span class="ch-count${done === ch.lessons.length ? " full" : ""}">${done}/${ch.lessons.length} 끝냄</span></span></div></li>`;
     }).join("")}</ul>
-    ${more > 0 ? `<button class="btn ghost wide" id="jlpt-more" aria-expanded="false" aria-controls="jlpt-chapters" data-more="${more}">더보기 (${more}장 더)</button>` : ""}
+    ${more > 0 ? `<button class="btn ghost wide jlpt-more" id="jlpt-more${sfx}" aria-expanded="false" aria-controls="jlpt-chapters${sfx}" data-more="${more}">더보기 (${more}장 더)</button>` : ""}
   </section>`;
 }
 
 /** 「더보기」 ↔ 「접기」: 앞 JLPT_SHOWN장 뒤의 줄을 펼치고 접음 */
 function bindJlptMore(root) {
-  const b = root.querySelector("#jlpt-more");
-  if (!b) return;
-  b.addEventListener("click", () => {
+  root.querySelectorAll(".jlpt-more").forEach((b) => b.addEventListener("click", () => {
     const open = b.getAttribute("aria-expanded") !== "true";
-    root.querySelectorAll("#jlpt-chapters li").forEach((li, i) => { if (i >= JLPT_SHOWN) li.hidden = !open; });
+    root.querySelectorAll(`#${b.getAttribute("aria-controls")} li`).forEach((li, i) => { if (i >= JLPT_SHOWN) li.hidden = !open; });
     b.setAttribute("aria-expanded", String(open));
     b.textContent = open ? "접기" : `더보기 (${b.dataset.more}장 더)`;
-  });
+  }));
 }
 
 export function render(root, ctx) {
@@ -97,7 +96,7 @@ export function render(root, ctx) {
     <main>
       <h1 class="page-title">설정</h1>
       ${courseCard(ctx)}
-      ${jlptCard(ctx)}
+      ${ctx.jlptLevels().map((lv) => jlptCard(ctx, lv)).join("")}
       <section class="panel">
         <div class="row">
           <label for="snd" class="row-label">소리<small>정답·오답 효과음 (🔊 발음은 늘 들을 수 있어요)</small></label>
