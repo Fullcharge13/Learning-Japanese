@@ -43,6 +43,11 @@ def facts():
         "n4_words": len(_const(data("jlpt.js"), "N4_IDS")),
         "n4_chapters": len([n for n in ch if 200 < n < 300]),
         "n4_lessons": sum(len(ch[n]) for n in ch if 200 < n < 300),
+        "n4_grammar": len(json.load(open(data("jlpt-n4-grammar.json"), encoding="utf-8"))["points"]),
+        "n4_kanji": len(list(csv.DictReader(open(data("jlpt-n4-kanji.csv"), encoding="utf-8")))),
+        "n4_reading": len(json.load(open(data("jlpt-n4-reading.json"), encoding="utf-8"))["passages"]),
+        "n4_listening": len(json.load(open(data("jlpt-n4-listening.json"), encoding="utf-8"))["items"]),
+        "n4_mock": len(ch[226]),
         "grammar": len(grammar),
         "kanji": len(kanji),
         "reading": len(reading),
@@ -58,7 +63,8 @@ def readme_phrases(f):
     return ["레슨 %d개" % f["talk_lessons"], "N5 단어 %d개" % f["n5_words"], "문법 %d항목" % f["grammar"],
             "한자 %d자" % f["kanji"], "독해 %d편" % f["reading"], "청해 %d문제" % f["listening"],
             "모의고사 %d회" % f["mock"], "JLPT 레슨 %d개" % f["jlpt_lessons"], "배지 %d개" % f["badges"],
-            "축제 의상 %d벌" % f["outfits"], "N4 단어 %d개" % f["n4_words"]]
+            "축제 의상 %d벌" % f["outfits"], "N4 단어 %d개 · 문법 %d항목 · 한자 %d자 · 독해 %d편 · 청해 %d문제 · 모의고사 %d회 · %d장" % (
+                f["n4_words"], f["n4_grammar"], f["n4_kanji"], f["n4_reading"], f["n4_listening"], f["n4_mock"], f["n4_chapters"])]
 
 
 if __name__ == "__main__":
