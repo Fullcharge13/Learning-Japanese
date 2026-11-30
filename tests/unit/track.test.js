@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { JLPT_FROM, trackOf, trackChapters, jlptOpen, n5Learned, n5Finished, nextInTrack } from "../../src/track.js";
+import { JLPT_FROM, trackOf, trackChapters, jlptOpen, learnedOf, levelFinished, nextInTrack, levelOf, levelOfLesson, chapterNo, shortLessonId, firstLevel } from "../../src/track.js";
 import { chaptersForConcepts } from "../../src/lessondata.js";
 import { doneChapter } from "../../src/shop/rules.js";
 
@@ -29,20 +29,20 @@ test("jlptOpen: both kana chapter exams", () => {
   assert.equal(jlptOpen(ex, ["1-9", "2-9"]), true);
 });
 
-test("n5Learned counts words from finished lessons on either path", () => {
+test("learnedOf counts words from finished lessons on either path", () => {
   const ids = ["c101-001", "c3-008", "c102-001"];
-  assert.equal(n5Learned(ids, CH.flatMap((c) => c.lessons), []), 0);
-  assert.equal(n5Learned(ids, CH.flatMap((c) => c.lessons), ["3-1"]), 1, "shared word learned on the talk path");
-  assert.equal(n5Learned(ids, CH.flatMap((c) => c.lessons), ["3-1", "101-1"]), 2);
+  assert.equal(learnedOf(ids, CH.flatMap((c) => c.lessons), []), 0);
+  assert.equal(learnedOf(ids, CH.flatMap((c) => c.lessons), ["3-1"]), 1, "shared word learned on the talk path");
+  assert.equal(learnedOf(ids, CH.flatMap((c) => c.lessons), ["3-1", "101-1"]), 2);
 });
 
-test("n5Finished only on the first finish of the last JLPT lesson", () => {
+test("levelFinished only on the first finish of the last JLPT lesson", () => {
   const jl = lessonsOf("jlpt");
   const all = jl.map((l) => l.id);
-  assert.equal(n5Finished(jl, all, true, "102-2"), true);
-  assert.equal(n5Finished(jl, all, false, "102-2"), false);
-  assert.equal(n5Finished(jl, all, true, "3-3"), false);
-  assert.equal(n5Finished(jl, all.slice(0, -2).concat("102-2"), true, "102-2"), false, "not all done");
+  assert.equal(levelFinished(jl, all, true, "102-2"), true);
+  assert.equal(levelFinished(jl, all, false, "102-2"), false);
+  assert.equal(levelFinished(jl, all, true, "3-3"), false);
+  assert.equal(levelFinished(jl, all.slice(0, -2).concat("102-2"), true, "102-2"), false, "not all done");
 });
 
 test("examIds talk only keeps the shop below the JLPT chapters", () => {
@@ -61,7 +61,6 @@ test("finish keeps talk current: nextInTrack is null for a JLPT lesson", () => {
   assert.deepEqual(nextInTrack(lessonsOf("talk"), ["1-1", "1-9", "2-1", "2-9", "3-1", "3-3"], "3-3"), { nextLessonId: "3-3", nextChapter: 3 });
 });
 
-import { shortLessonId, chapterNo } from "../../src/track.js";
 test("JLPT numbers are shown inside N5: 101 → 1, 101-3 → 1-3", () => {
   assert.equal(chapterNo(101), 1);
   assert.equal(chapterNo(14), 14);
@@ -82,4 +81,34 @@ test("review of a shared word stays in the chapters the learner has finished", (
   assert.deepEqual(chaptersForConcepts(CH, ["c3-008"], ["3-1"]), [3], "talk-only learner: no JLPT chapter");
   assert.deepEqual(chaptersForConcepts(CH, ["c3-008"], ["101-1"]), [101]);
   assert.deepEqual(chaptersForConcepts(CH, ["c3-008"], []), [3, 101], "nothing finished yet: any chapter");
+});
+
+// N4 설계(2026-11-30) §2·§3: 급수 = 장 번호 백의 자리
+test("levelOf / chapterNo / shortLessonId by level", () => {
+  assert.equal(levelOf(101), "N5");
+  assert.equal(levelOf(124), "N5");
+  assert.equal(levelOf(201), "N4");
+  assert.equal(levelOf(226), "N4");
+  assert.equal(levelOf(5), null);
+  assert.equal(levelOfLesson("201-3"), "N4");
+  assert.equal(levelOfLesson("3-1"), null);
+  assert.equal(chapterNo(226), 26);
+  assert.equal(chapterNo(124), 24);
+  assert.equal(chapterNo(7), 7);
+  assert.equal(shortLessonId("201-3"), "1-3");
+});
+
+test("firstLevel: lowest level with an unfinished lesson; all done → last level", () => {
+  const by = { N5: [L("101-1", 101), L("101-2", 101)], N4: [L("201-1", 201)] };
+  assert.equal(firstLevel(by, []), "N5");
+  assert.equal(firstLevel(by, ["101-1"]), "N5");
+  assert.equal(firstLevel(by, ["101-1", "101-2"]), "N4");
+  assert.equal(firstLevel(by, ["101-1", "101-2", "201-1"]), "N4");
+});
+
+test("levelFinished per level: N5 last lesson still counts once N4 exists", () => {
+  const n5 = [L("101-1", 101), L("124-3", 124)], n4 = [L("201-1", 201)];
+  assert.equal(levelFinished(n5, ["101-1", "124-3"], true, "124-3"), true);
+  assert.equal(levelFinished(n4, ["201-1"], true, "201-1"), true);
+  assert.equal(levelFinished(n4, ["201-1"], true, "124-3"), false);
 });

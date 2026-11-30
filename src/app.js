@@ -9,8 +9,10 @@ import { finishLesson } from "./finish.js";
 import { createPersist } from "./persist.js";
 import { readResume, writeResume, clearResume, moveResumeId } from "./resume.js";
 import { gateCompleted } from "./devgate.js";
-import { trackOf, trackOfLesson, trackChapters, jlptOpen, n5Learned, nextInTrack } from "./track.js";
-import { N5_IDS } from "../data/jlpt.js";
+import { trackOf, trackOfLesson, trackChapters, jlptOpen, learnedOf, nextInTrack, levelOf, levelOfLesson, firstLevel } from "./track.js";
+import { N5_IDS, N4_IDS } from "../data/jlpt.js";
+
+const LEVEL_IDS = { N5: N5_IDS, N4: N4_IDS }; // 급수별 단어 id(N4 설계 2026-11-30 §3-1)
 import { readDevFlag, setDevMode, markDev, keysFor } from "./devmode.js";
 import { createLessonData, chaptersForConcepts } from "./lessondata.js";
 import { advancedState, advancedIds, isAdvancedId } from "./advanced.js";
@@ -123,6 +125,7 @@ function show(name, params = {}) {
   app.cleanup = null;
   app.screen = name;
   app.params = params;
+  if (name === "lesson" && params.id && levelOfLesson(params.id)) app.jlptLevel = levelOfLesson(params.id); // 끝나고 돌아오면 그 급수 화면
   const root = document.getElementById("app");
   root.innerHTML = "";
   root.dataset.screen = name;
@@ -137,12 +140,24 @@ function show(name, params = {}) {
 // ---- 레슨 길 ----
 /** 그 레슨이 속한 길의 레슨 목록(회화 1~26장 / JLPT 101장~). 열림 순서는 길 안에서만 따진다 */
 function trackLessons(track) { return app.lessons.filter((l) => trackOf(l.chapter) === track); }
+/** 급수 레슨(N5 = 1xx장, N4 = 2xx장) */
+function levelLessons(lv) { return app.lessons.filter((l) => levelOf(l.chapter) === lv); }
+/** 레슨이 있는 급수(N5, N4 …) */
+function jlptLevels() { return Object.keys(LEVEL_IDS).filter((lv) => levelLessons(lv).length); }
+/** 보고 있는 급수: 고른 적 없으면 안 끝낸 레슨이 있는 가장 낮은 급수 */
+function jlptLevelNow() {
+  const lv = jlptLevels();
+  if (app.jlptLevel && lv.includes(app.jlptLevel)) return app.jlptLevel;
+  return firstLevel(Object.fromEntries(lv.map((x) => [x, levelLessons(x)])), app.save.completed_lessons);
+}
+/** 레슨이 속한 길: 회화 길, 또는 그 레슨의 급수 길 */
+function pathLessons(id) { const lv = levelOfLesson(id); return lv ? levelLessons(lv) : trackLessons("talk"); }
 function lessonById(id) { return app.lessons.find((l) => l.id === id) || app.advanced.find((l) => l.id === id); }
 function lessonState(id) {
   const s = app.save;
   // 심화(v0.7): 장 평가를 끝내면 열림. 지금 레슨 계산(아래)은 본 과정 lessons만 본다
   if (isAdvancedId(id)) return advancedState(app.chapters, s, id) || "locked";
-  const ls = trackLessons(trackOfLesson(id));
+  const ls = pathLessons(id);
   const i = ls.findIndex((l) => l.id === id);
   if (i < 0) return "locked";
   if (s.completed_lessons.includes(id)) return s.grading_results[id] && s.grading_results[id].perfect ? "perfect" : "done";
@@ -154,9 +169,9 @@ function gateDone() { return gateCompleted(app.save, app.chapters); }
 /** JLPT 탭 열림: 가나 두 장 평가(개발자 모드면 gateDone이 이미 모두 끝낸 것으로 봄) */
 function jlptIsOpen() { return jlptOpen(examIds(), gateDone()); }
 /** 길마다 「이어서 배우기」: 회화는 저장된 current_lesson, JLPT는 저장 없이 열려 있고 안 끝낸 첫 레슨 */
-function currentLessonId(track = "talk") {
+function currentLessonId(track = "talk", level = null) {
   const s = app.save;
-  const ls = trackLessons(track);
+  const ls = track === "jlpt" ? levelLessons(level || jlptLevelNow()) : trackLessons(track);
   const cur = track === "talk" && ls.find((l) => l.id === s.current_lesson);
   if (cur && lessonState(cur.id) === "open") return cur.id;
   const next = ls.find((l) => lessonState(l.id) === "open");
@@ -238,12 +253,19 @@ const ctx = {
   // chapters·lessons = 회화 길(홈·완료·설정·배지가 쓰던 그대로). JLPT 길은 jlpt*로 따로
   get chapters() { return trackChapters(app.chapters, "talk"); },
   get lessons() { return trackLessons("talk"); },
-  get jlptChapters() { return trackChapters(app.chapters, "jlpt"); },
-  get jlptLessons() { return trackLessons("jlpt"); },
+  // JLPT: 보고 있는 급수의 장·레슨(jlpt 화면). 급수를 콕 집을 때는 level*
+  get jlptChapters() { return ctx.levelChapters(jlptLevelNow()); },
+  get jlptLessons() { return levelLessons(jlptLevelNow()); },
+  get allJlptLessons() { return trackLessons("jlpt"); },  // 배지 화면: 모든 급수 합
   jlptOpen: () => jlptIsOpen(),
-  n5Learned: () => n5Learned(N5_IDS, app.lessons, app.save.completed_lessons),
-  n5Total: N5_IDS.length,
-  trackOf, trackOfLesson,
+  get jlptLevel() { return jlptLevelNow(); },
+  setJlptLevel(lv) { if (jlptLevels().includes(lv)) app.jlptLevel = lv; },
+  jlptLevels,
+  levelChapters: (lv) => trackChapters(app.chapters, "jlpt").filter((c) => levelOf(c.id) === lv),
+  levelLessons,
+  levelTotal: (lv) => (LEVEL_IDS[lv] || []).length,
+  levelLearned: (lv) => learnedOf(LEVEL_IDS[lv] || [], app.lessons, app.save.completed_lessons),
+  trackOf, trackOfLesson, levelOfLesson,
   get advanced() { return app.advanced; },
   advancedIds: () => advancedIds(app.chapters),
   lessonById,

@@ -697,6 +697,8 @@ rt { font-size: .5em; font-weight: 600; color: var(--ink-2); letter-spacing: 0; 
 .level small { font-size: .62rem; font-weight: 700; }
 .level.on { border-color: var(--teal-ink); color: var(--teal-ink); background: var(--teal-soft); }
 .level.soon { opacity: .55; }
+button.level { min-height: 44px; font: inherit; font-weight: 800; cursor: pointer; } /* N5·N4 칩은 누르는 단추 */
+.levels li { display: contents; }
 .ch-row.static { cursor: default; }
 /* 듣기 문제: 일본어 목소리가 없는 기기용 접힌 글자 */
 .listen-text { text-align: center; margin: 4px 0 8px; }

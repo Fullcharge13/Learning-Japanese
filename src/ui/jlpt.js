@@ -6,6 +6,11 @@ import { pathSection, reviewCard, bindPath } from "./home.js";
 import { chapterNo } from "../track.js";
 
 const LEVELS = ["N5", "N4", "N3", "N2", "N1"];
+// 끝 문구 [다 끝냄, 아직]
+const END = {
+  N5: ["N5를 모두 마쳤어요! N4도 열려 있어요", "N5 · 24장 모의고사까지 있어요"],
+  N4: ["N4를 모두 마쳤어요! N3는 다음 업데이트에 열려요", "N4 · 26장 모의고사까지 있어요"],
+};
 
 export function render(root, ctx) {
   const save = ctx.save;
@@ -25,27 +30,31 @@ export function render(root, ctx) {
     root.querySelector("#to-kana").addEventListener("click", () => ctx.show("home"));
     return;
   }
+  const lv = ctx.jlptLevel;
   const lessons = ctx.jlptLessons;
   const currentId = ctx.currentLessonId("jlpt");
   const cur = currentId ? ctx.lessonById(currentId) : null;
   const allDone = lessons.length > 0 && lessons.every((l) => save.completed_lessons.includes(l.id));
   const started = lessons.some((l) => save.completed_lessons.includes(l.id));
+  const n5 = ctx.levelLessons("N5");
+  const n5Done = n5.length > 0 && n5.every((l) => save.completed_lessons.includes(l.id));
   let start = 0;
   const sections = ctx.jlptChapters.map((c) => { const html = pathSection(ctx, c, start, currentId); start += c.lessons.length; return html; }).join("");
   root.innerHTML = `<div class="screen jlpt with-tabs">
     ${statusBar(save)}
     <main>
       <h1 class="page-title">JLPT</h1>
-      <ul class="levels" aria-label="급수">${LEVELS.map((lv) => lv === "N5"
-        ? `<li class="level on" aria-current="true">${lv}</li>`
-        : `<li class="level soon">${lv}<small>준비 중</small></li>`).join("")}</ul>
+      <ul class="levels" aria-label="급수">${LEVELS.map((x) => ctx.jlptLevels().includes(x)
+        ? `<li><button class="level${x === lv ? " on" : ""}" data-level="${x}" aria-pressed="${x === lv}">${x}</button></li>`
+        : `<li class="level soon">${x}<small>준비 중</small></li>`).join("")}</ul>
       <section class="hello">
-        ${riaSays({ item: save.item, face: greetFace(), text: `N5 단어 ${ctx.n5Total}개 중 ${ctx.n5Learned()}개 배웠어요`, size: 92 })}
-        ${cur && !allDone ? `<button class="btn primary wide" id="jlpt-continue">${icon("play")}<span>${started ? "이어서 배우기" : "첫 레슨 시작"} · N5 · ${chapterNo(cur.chapter)}장 ${esc(cur.title)}</span></button>` : ""}
+        ${riaSays({ item: save.item, face: greetFace(), text: `${lv} 단어 ${ctx.levelTotal(lv)}개 중 ${ctx.levelLearned(lv)}개 배웠어요`, size: 92 })}
+        ${lv !== "N5" && !n5Done ? '<p class="muted center">N5를 먼저 끝내면 좋아요</p>' : ""}
+        ${cur && !allDone ? `<button class="btn primary wide" id="jlpt-continue">${icon("play")}<span>${started ? "이어서 배우기" : "첫 레슨 시작"} · ${lv} · ${chapterNo(cur.chapter)}장 ${esc(cur.title)}</span></button>` : ""}
       </section>
       ${reviewCard(save)}
       ${sections || '<p class="panel">레슨을 불러오지 못했어요. 페이지를 새로 고쳐 주세요.</p>'}
-      <p class="path-end">${allDone ? "N5를 모두 마쳤어요! N4는 다음 업데이트에 열려요" : "N5 · 24장 모의고사까지 있어요. N4는 다음 업데이트에 열려요"}</p>
+      <p class="path-end">${END[lv][allDone ? 0 : 1]}</p>
     </main>
     ${tabBar("jlpt")}
   </div>`;
@@ -53,4 +62,5 @@ export function render(root, ctx) {
   const go = root.querySelector("#jlpt-continue");
   if (go) go.addEventListener("click", () => ctx.show("lesson", { id: currentId }));
   bindPath(root, ctx, "jlpt");
+  root.querySelectorAll("[data-level]").forEach((b) => b.addEventListener("click", () => { ctx.setJlptLevel(b.dataset.level); ctx.show("jlpt"); }));
 }

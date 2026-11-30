@@ -1155,6 +1155,68 @@ def test_jlpt_first_lesson():
         assert not a.errors, a.errors
 
 
+def _chips(a):
+    return a.js("() => Object.fromEntries([...document.querySelectorAll('.levels .level')].map((e) => [e.textContent.slice(0, 2), e.getAttribute('aria-pressed')]))")
+
+
+def test_jlpt_default_level_n5():
+    """N5만 하던 학습자: 처음 보이는 급수는 N5, 「이어서 배우기」 N5 · 1장 (N4 설계 §3-2)"""
+    with App("iPhone 17", save=_kana_done_save()) as a:
+        a.start()
+        a.page.click('[data-go="jlpt"]')
+        a.page.wait_for_selector(".screen.jlpt")
+        assert _chips(a)["N5"] == "true" and _chips(a)["N4"] == "false", _chips(a)
+        assert "N5 · 1장" in a.page.inner_text("#jlpt-continue")
+        assert "N4 · " not in a.page.inner_text("main")
+        assert not a.errors, a.errors
+
+
+def test_jlpt_level_chips():
+    """N4 칩을 누르면 N4 길(14장 이상)·요약·안내 한 줄, 다시 N5"""
+    with App("iPhone 17", save=_kana_done_save()) as a:
+        a.start()
+        a.page.click('[data-go="jlpt"]')
+        a.page.click('.levels .level:has-text("N4")')
+        a.page.wait_for_timeout(200)
+        t = a.page.inner_text("main")
+        assert _chips(a)["N4"] == "true", _chips(a)
+        assert "N4 단어" in t and "N5를 먼저 끝내면 좋아요" in t and "N5 · " not in t, t
+        assert "N4 · 1장" in a.page.inner_text("#jlpt-continue")
+        a.page.click('.levels .level:has-text("N5")')
+        a.page.wait_for_timeout(200)
+        assert "N5 · 1장" in a.page.inner_text("#jlpt-continue")
+        assert not a.errors, a.errors
+
+
+def test_n4_lesson_returns_to_n4():
+    """N4 첫 레슨(201-1)을 풀고 「계속」 → JLPT 화면이 N4로, 완료 제목 「N4 · 1-1 끝!」"""
+    with App("iPhone 17", save=_kana_done_save()) as a:
+        a.start()
+        a.page.click('[data-go="jlpt"]')
+        a.page.click('.levels .level:has-text("N4")')
+        a.page.click("#jlpt-continue")
+        a.play("201-1")
+        a.dismiss()
+        assert "N4 · 1-1 끝!" in a.page.inner_text(".done-hero h1")
+        a.page.click("#home")
+        a.page.wait_for_selector(".screen.jlpt")
+        assert _chips(a)["N4"] == "true" and "N4 · 1장" in a.page.inner_text("#jlpt-continue")
+        assert "201-1" in a.save()["completed_lessons"]
+        assert not a.errors, a.errors
+
+
+def test_settings_jlpt_n4_group():
+    """설정 「학습 내용」에 JLPT N5·N4 묶음 둘(각각 앞 3장 + 더보기)"""
+    with App("iPhone 17", save=_kana_done_save()) as a:
+        a.start()
+        _to_settings(a)
+        titles = a.js("() => [...document.querySelectorAll('.jlpt-course h2')].map((e) => e.textContent)")
+        assert titles == ["JLPT N5", "JLPT N4"], titles
+        n4 = a.js("() => [...document.querySelectorAll('.jlpt-course')][1].querySelectorAll('li:not([hidden])').length")
+        assert n4 == 3, n4
+        assert not a.errors, a.errors
+
+
 def test_jlpt_dev_mode():
     """개발자 모드: 새 저장이어도 JLPT 탭과 N5 모든 레슨이 열림"""
     with App("iPhone 17") as a:
@@ -1210,6 +1272,20 @@ def test_badges_lessons_split():
         a.page.wait_for_selector(".screen.badges")
         txt = a.page.inner_text(".screen.badges")
         assert "회화" in txt and "JLPT 1/" in txt, txt
+        assert not a.errors, a.errors
+
+
+def test_badges_jlpt_all_levels():
+    """배지 화면 JLPT 수는 모든 급수 합: N5를 다 끝내 첫 급수가 N4여도 N5 진도가 0으로 보이지 않음"""
+    seed = _kana_done_save()
+    n5 = _lesson_ids(range(101, 125)); n4 = _lesson_ids(range(201, 227))
+    seed["completed_lessons"] = seed["completed_lessons"] + n5
+    with App("iPhone 17", save=seed) as a:
+        a.start()
+        a.page.click('[data-go="badges"]')
+        a.page.wait_for_selector(".screen.badges")
+        txt = a.page.inner_text(".screen.badges")
+        assert "JLPT %d/%d" % (len(n5), len(n5) + len(n4)) in txt, txt
         assert not a.errors, a.errors
 
 
@@ -1281,6 +1357,33 @@ def test_n5_complete_title_and_end():
         assert not a.errors, a.errors
 
 
+def test_n4_complete_title():
+    """N4 마지막(226-3)을 처음 끝내면 「N4 완주!」, N4 화면 끝 문구 「N4를 모두 마쳤어요!」"""
+    seed = _kana_done_save()
+    seed["completed_lessons"] = seed["completed_lessons"] + _lesson_ids(range(101, 125)) + _lesson_ids(range(201, 227))
+    with App("iPhone 17", save=seed) as a:
+        a.start()
+        a.js("""() => { const c = window.__ria.ctx; c.show('done', { lesson: c.lessonById('226-3'), result: { mode: 'lesson',
+            lessonId: '226-3', firstTime: true, xp: 10, lessonBytes: 5, questBytes: 0, finished: [], newBadges: [], accuracy: 1 } }); }""")
+        a.page.wait_for_selector(".screen.done")
+        assert a.page.inner_text(".done-hero h1") == "N4 완주!"
+        a.page.click('#home')
+        a.page.wait_for_selector(".screen.jlpt")
+        assert "N4를 모두 마쳤어요!" in a.page.inner_text(".path-end")
+        assert not a.errors, a.errors
+
+
+def test_jlpt_not_done_end_n4():
+    """N4를 다 안 끝냈을 때 끝 문구는 26장 모의고사까지 있다고 알림"""
+    seed = _kana_done_save()
+    with App("iPhone 17", save=seed) as a:
+        a.start()
+        a.page.click('[data-go="jlpt"]'); a.page.click('.levels .level:has-text("N4")')
+        a.page.wait_for_selector(".screen.jlpt")
+        assert "N4 · 26장 모의고사까지 있어요" in a.page.inner_text(".path-end")
+        assert not a.errors, a.errors
+
+
 def test_jlpt_dialog_item():
     """청해 1(123-1) 대화 문제: 질문에 일본어 없음, 🔊, 「글자로 보기」에 남·여 줄"""
     fake = ("Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel() {}, "
@@ -1345,7 +1448,7 @@ def test_settings_jlpt_more():
     with App("iPhone 17", save=_kana_done_save()) as a:
         a.start()
         _to_settings(a)
-        rows = lambda: a.js("() => [...document.querySelectorAll('.jlpt-course .course-chapters li')].filter((e) => e.offsetParent !== null).length")
+        rows = lambda: a.js("() => [...document.querySelectorAll('#jlpt-chapters li')].filter((e) => e.offsetParent !== null).length")  # N5 묶음
         assert rows() == 3, rows()
         more = a.page.locator("#jlpt-more")
         assert more.get_attribute("aria-expanded") == "false" and "더보기" in more.inner_text()

@@ -332,3 +332,23 @@ def test_listening_built(built):
     assert all(len(l["items"]) == 5 for l in ls[:4]) and ls[-1]["isExam"]
     cs = {c["id"]: c for c in _js_const(built / "concepts.js", "CONCEPTS")}
     assert cs["l5-01"]["chapter"] == 123 and cs["l5-01"]["name"] == "청해 · 1"
+
+
+# ---- 급수별 생성기 (N4 설계 2026-11-30 §5) ----
+def test_mock_pool_same_level(built):
+    """N4 모의고사(226)는 같은 급수 앞 장(201~225) 문제에서만 고른다"""
+    import copy
+    from make_lessons import build_mock_chapter, load_mock
+    real = {n: {"LESSONS": _js_const(built / ("ch%d.js" % n), "LESSONS")} for n in range(101, 124)}
+    fake = {}
+    for n, d in real.items():
+        fake[n] = d
+        d4 = copy.deepcopy(d)
+        for l in d4["LESSONS"]:
+            for it in l["items"]:
+                it["concept"] = "N4:" + it["concept"]
+        fake[n + 100] = d4
+    m = build_mock_chapter(fake, load_mock(), chapter=226, level="N4")
+    picked = [it for l in m["LESSONS"] for it in l["items"] if it.get("kind") not in ("reading", "listen")]
+    assert picked and all(it["concept"].startswith("N4:") for it in picked), [it["concept"] for it in picked][:5]
+    assert m["CHAPTER"]["id"] == 226 and all(l["id"].startswith("226-") for l in m["LESSONS"])

@@ -827,6 +827,13 @@ def test_jlpt_credit():
     assert "open-anki-jlpt-decks" in lic and "tanos.co.uk" in lic and "Jonathan Waller" in lic and "CC BY" in lic
 
 
+def test_jlpt_credit_n4():
+    """급수 목록 출처는 N5·N4 둘 다 쓴다고 밝힘 (오픈 소스 고지·설정 크레딧)"""
+    _build()
+    assert "JLPT 급수 목록(N5·N4)" in _read(os.path.join(DIST, "licenses.txt"))
+    assert "JLPT 급수 목록(N5·N4)" in _read(os.path.join(ROOT, "src", "ui", "settings.js"))
+
+
 def test_kanjidic_credit():
     """한자 읽기 출처(KANJIDIC via kanji-data)가 오픈 소스 고지에"""
     _build()

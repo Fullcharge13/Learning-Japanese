@@ -4,3 +4,4 @@
 - 코드 라이선스: MIT (`LICENSE`, Copyright (c) 2019 David Gouveia).
 - 데이터 원본: KANJIDIC — Electronic Dictionary Research and Development Group (EDRDG), CC BY-SA 4.0. JLPT 급수는 tanos.co.uk(Jonathan Waller, CC BY) 기준의 비공식 목록.
 - WaniKani에서 온 칸(wk_*)은 쓰지 않는다.
+- 파일: `n4.json` — 같은 `kanji.json`에서 `jlpt_new == 4`인 166자의 `readings_on`·`readings_kun`·`strokes`만 옮김(2026-11-30).

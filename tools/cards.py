@@ -135,7 +135,7 @@ def cards(s, f):
         card(1, """<p class="eyebrow">하루 한 레슨, 짧고 가볍게</p><h1>하루 10분,
 카드로 배우는
 일본어</h1><p class="sub">타자 없이 휴대폰 브라우저에서
-가나부터 JLPT N5까지</p><p class="pill">무료 · 회원가입 없음</p>
+가나부터 JLPT N4까지</p><p class="pill">무료 · 회원가입 없음</p>
 <img class="yuki" src="%s" style="left:610px;top:380px;width:500px">%s""" % (yuki("smile"), phone(s["home"], 1150, 150))),
         card(2, """<p class="eyebrow">회화 %d장 · 누르기만 해요</p><h1>눌러서 고르면
 입에 붙어요</h1><p class="sub">새 단어 카드 → 뜻 고르기 → 순서 맞추기 → 예문 빈칸
@@ -143,11 +143,11 @@ def cards(s, f):
 <div class="stats"><p class="stat"><b>%d자</b><span>히라가나·가타카나</span></p><p class="stat"><b>%s개</b><span>1~24과 단어</span></p>
 <p class="stat"><b>%d개</b><span>레슨 (장 평가 포함)</span></p></div>%s""" % (
             f["talk_chapters"], f["kana"], k(f["talk_words"]), f["talk_lessons"], phone(s["card"], 1130, 150))),
-        card(3, """<p class="eyebrow">JLPT 탭 · N5</p><h1>JLPT N5를
+        card(3, """<p class="eyebrow">JLPT 탭 · N5 · N4</p><h1>JLPT N5를
 앱 하나로</h1><p class="sub">단어 %d개 · 문법 %d항목 · 한자 %d자
 독해 %d편 · 청해 %d문제 · 모의고사 %d회
-가나를 끝내면 열려요</p>%s%s""" % (
-            f["n5_words"], f["grammar"], f["kanji"], f["reading"], f["listening"], f["mock"],
+N4도 단어 %d개 · 문법 · 한자 · 모의고사까지</p>%s%s""" % (
+            f["n5_words"], f["grammar"], f["kanji"], f["reading"], f["listening"], f["mock"], f["n4_words"],
             phone(s["jlpt"], 760, 170, 360, "N5 학습 길"), phone(s["listen"], 1170, 170, 360, "청해 · 대화 듣기")), "dark"),
         card(4, """<p class="eyebrow">다코야키 가게 · 축제 의상</p><h1>배운 말로
 가게를 열어요</h1><p class="sub">손님을 인사·주문 카드로 맞이하고
