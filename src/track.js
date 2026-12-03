@@ -17,6 +17,7 @@ export function jlptOpen(examIds, done) {
 
 /** 급수(N4 설계 2026-11-30 §2): 장 번호 백의 자리 1 → N5, 2 → N4. 회화 장은 null */
 const LEVEL_OF = { 1: "N5", 2: "N4" };
+export const LEVELS = Object.values(LEVEL_OF);
 export const levelOf = (chapterId) => (trackOf(chapterId) === "jlpt" ? LEVEL_OF[Math.floor(Number(chapterId) / 100)] || null : null);
 export const levelOfLesson = (lessonId) => levelOf(parseInt(String(lessonId), 10));
 
@@ -28,10 +29,10 @@ export function firstLevel(byLevel, completed) {
 }
 
 /** 급수 단어 중 끝낸 레슨(어느 길이든)에 나온 단어 수 */
-export function learnedOf(n5Ids, lessons, completed) {
+export function learnedOf(ids, lessons, completed) {
   const d = new Set(completed || []);
   const got = new Set((lessons || []).filter((l) => d.has(l.id)).flatMap((l) => l.concepts || []));
-  return (n5Ids || []).filter((id) => got.has(id)).length;
+  return (ids || []).filter((id) => got.has(id)).length;
 }
 
 /** 이번에 처음 끝낸 레슨이 그 급수의 마지막 레슨이고, 그 급수 레슨을 모두 끝냈을 때(급수 완주) */

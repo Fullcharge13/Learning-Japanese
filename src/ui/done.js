@@ -18,7 +18,7 @@ export function render(root, ctx, params = {}) {
   const finished = !review && courseJustFinished({ chapters: ctx.chapters, completed: ctx.save.completed_lessons, firstTime: r.firstTime, lessonId: r.lessonId });
   const jlptLesson = !review && lesson && ctx.trackOfLesson(lesson.id) === "jlpt";
   const lv = jlptLesson && ctx.levelOfLesson(lesson.id);
-  const n5Done = jlptLesson && levelFinished(ctx.levelLessons(lv), ctx.save.completed_lessons, r.firstTime, r.lessonId);
+  const levelDone = jlptLesson && levelFinished(ctx.levelLessons(lv), ctx.save.completed_lessons, r.firstTime, r.lessonId);
   const line = ctx.say(finished ? "course_done" : "lesson_done", { xp: r.xp }); // course_done 대사는 회화 과정(24과) 완주용
   const streakLine = r.streakUp || r.milestone ? ctx.say("streak_up", { streak: r.streak }) : null;
   const bytes = r.totalBytes ?? (r.lessonBytes + r.questBytes + (r.milestoneBytes || 0));
@@ -31,7 +31,7 @@ export function render(root, ctx, params = {}) {
     <main>
       <div class="done-hero">
         <div class="ria-wrap big jump">${yukiImg({ face: "done", item: ctx.save.item, size: 150 })}<span class="sfx" aria-hidden="true">짠!</span></div>
-        <h1>${review ? "복습 끝!" : finished ? "모두 끝!" : n5Done ? `${lv} 완주!` : adv ? esc(`${lesson.id} 심화 끝!`)
+        <h1>${review ? "복습 끝!" : finished ? "모두 끝!" : levelDone ? `${lv} 완주!` : adv ? esc(`${lesson.id} 심화 끝!`)
           : jlptLesson ? esc(`${lv} · ${shortLessonId(lesson.id)} 끝!`) : esc(`${lesson.id} 끝!`)}</h1>
         <p class="bubble center">${ruby(line.text)}</p>
       </div>

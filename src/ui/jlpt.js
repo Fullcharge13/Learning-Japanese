@@ -7,7 +7,7 @@ import { chapterNo } from "../track.js";
 
 const LEVELS = ["N5", "N4", "N3", "N2", "N1"];
 // 끝 문구 [다 끝냄, 아직]
-const END = {
+export const END = {
   N5: ["N5를 모두 마쳤어요! N4도 열려 있어요", "N5 · 24장 모의고사까지 있어요"],
   N4: ["N4를 모두 마쳤어요! N3는 다음 업데이트에 열려요", "N4 · 26장 모의고사까지 있어요"],
 };
