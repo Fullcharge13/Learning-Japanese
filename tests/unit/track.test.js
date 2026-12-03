@@ -112,3 +112,10 @@ test("levelFinished per level: N5 last lesson still counts once N4 exists", () =
   assert.equal(levelFinished(n4, ["201-1"], true, "201-1"), true);
   assert.equal(levelFinished(n4, ["201-1"], true, "124-3"), false);
 });
+
+test("JLPT 화면 끝 문구: 모든 급수에 있음(급수를 늘리면 끝 문구도 같이)", async () => {
+  const { LEVELS } = await import("../../src/track.js");
+  const { END } = await import("../../src/ui/jlpt.js");
+  assert.ok(LEVELS.length >= 2);
+  for (const lv of LEVELS) assert.equal(END[lv]?.length, 2, lv);
+});

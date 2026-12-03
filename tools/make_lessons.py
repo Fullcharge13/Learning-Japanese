@@ -612,20 +612,20 @@ def main(out_dir=None, words_file=None, concepts_file=None, examples_file=None, 
             ks = load_kanji(L["kanji"])
             extra.update({ch: (lambda ch=ch, lw=lv_words, lv=lv: build_kanji_chapter(ch, lw, lv)) for ch in sorted({k["chapter"] for k in ks})})
             names_extra += [{"id": L["k"] + k["kanji"], "name": "한자 · %s%s %s" % (L["tag"], k["kanji"], k["ko"]), "chapter": k["chapter"]} for k in ks]
-        mk = load_mock(L["mock"]) if os.path.exists(L["mock"]) else None
+        rl_names = []  # 독해·청해 이름표는 모의고사 이름표 뒤(concepts.js 순서 그대로)
         if os.path.exists(L["reading"]):
             rd = load_reading(L["reading"])
             extra[L["reading_ch"]] = lambda rd=rd, ch=L["reading_ch"]: build_reading_chapter(rd, ch)
+            rl_names += reading_concepts(rd, L["reading_ch"], L["tag"])
         if os.path.exists(L["listening"]):
             li = load_listening(L["listening"])
             extra[L["listening_ch"]] = lambda li=li, ch=L["listening_ch"]: build_listening_chapter(li, ch)
-        if mk:
+            rl_names += listening_concepts(li, L["listening_ch"], L["tag"])
+        if os.path.exists(L["mock"]):
+            mk = load_mock(L["mock"])
             extra[L["mock_ch"]] = lambda mk=mk, ch=L["mock_ch"], lv=lv: build_mock_chapter(made, mk, ch, lv)
             names_extra += mock_concepts(mk, lv)
-        if os.path.exists(L["reading"]):
-            names_extra += reading_concepts(rd, L["reading_ch"], L["tag"])
-        if os.path.exists(L["listening"]):
-            names_extra += listening_concepts(li, L["listening_ch"], L["tag"])
+        names_extra += rl_names
     made = {}
     for ch in sorted({w["chapter"] for w in words} | set(extra)):
         data = made[ch] = extra[ch]() if ch in extra else build_chapter(words, ch, examples)

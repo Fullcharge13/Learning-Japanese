@@ -47,7 +47,7 @@ def facts():
         "n4_kanji": len(list(csv.DictReader(open(data("jlpt-n4-kanji.csv"), encoding="utf-8")))),
         "n4_reading": len(json.load(open(data("jlpt-n4-reading.json"), encoding="utf-8"))["passages"]),
         "n4_listening": len(json.load(open(data("jlpt-n4-listening.json"), encoding="utf-8"))["items"]),
-        "n4_mock": len(ch[226]),
+        "n4_mock": len(ch.get(226, [])),
         "grammar": len(grammar),
         "kanji": len(kanji),
         "reading": len(reading),
