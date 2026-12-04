@@ -912,6 +912,21 @@ export const LESSONS = [
    },
    {
     "type": "choice",
+    "kind": "kanji-meaning",
+    "concept": "k2-鈍",
+    "q": "「鈍」 뜻과 음은?",
+    "options": [
+     "둔할 둔",
+     "기름 지",
+     "모자 모",
+     "마를 조"
+    ],
+    "answer": 0,
+    "explain": "鈍 둔할 둔 · 음 ドン · 훈 にぶ(い)·にぶ(る)",
+    "say": "鈍{どん}"
+   },
+   {
+    "type": "choice",
     "kind": "kanji-write",
     "concept": "k2-涼",
     "q": "「すずしい」 한자로 쓰면?",
@@ -1986,6 +2001,21 @@ export const LESSONS = [
     "answer": 0,
     "explain": "隅{すみ} = 구석 · 隅 모퉁이 우",
     "say": "隅{すみ}"
+   },
+   {
+    "type": "choice",
+    "kind": "kanji-meaning",
+    "concept": "k2-隻",
+    "q": "「隻」 뜻과 음은?",
+    "options": [
+     "외짝 척",
+     "낟알 립",
+     "거듭 첩",
+     "매울 신"
+    ],
+    "answer": 0,
+    "explain": "隻 외짝 척 · 음 セキ · 훈 -",
+    "say": "隻{せき}"
    }
   ]
  },
@@ -2012,6 +2042,21 @@ export const LESSONS = [
     "answer": 0,
     "explain": "零{れい} = 영 (0) · 零 떨어질 령",
     "say": "零{れい}"
+   },
+   {
+    "type": "choice",
+    "kind": "kanji-meaning",
+    "concept": "k2-隻",
+    "q": "「隻」 뜻과 음은?",
+    "options": [
+     "외짝 척",
+     "낟알 립",
+     "거듭 첩",
+     "매울 신"
+    ],
+    "answer": 0,
+    "explain": "隻 외짝 척 · 음 セキ · 훈 -",
+    "say": "隻{せき}"
    },
    {
     "type": "choice",
@@ -2060,63 +2105,48 @@ export const LESSONS = [
    },
    {
     "type": "choice",
-    "kind": "kanji-write",
-    "concept": "k2-溶",
-    "q": "「ようがん」 한자로 쓰면?",
+    "kind": "kanji-read",
+    "concept": "k2-咲",
+    "q": "「咲く」 어떻게 읽을까요?",
     "options": [
-     "溶岩",
-     "塩辛",
+     "さく",
+     "のき",
+     "とく",
+     "はだ"
+    ],
+    "answer": 0,
+    "explain": "咲{さ}く = 피다 (꽃이) · 咲 웃음 소",
+    "say": "咲{さ}く"
+   },
+   {
+    "type": "choice",
+    "kind": "kanji-write",
+    "concept": "k2-濯",
+    "q": "「せんたく」 한자로 쓰면?",
+    "options": [
+     "洗濯",
      "刷る",
-     "一匹"
-    ],
-    "answer": 0,
-    "explain": "溶岩{ようがん} = 용암 · 溶 녹을 용",
-    "say": "溶岩{ようがん}"
-   },
-   {
-    "type": "choice",
-    "kind": "kanji-write",
-    "concept": "k2-燥",
-    "q": "「かんそう」 한자로 쓰면?",
-    "options": [
-     "乾燥",
-     "封筒",
      "一匹",
-     "叫ぶ"
+     "封筒"
     ],
     "answer": 0,
-    "explain": "乾燥{かんそう} = 건조 · 燥 마를 조",
-    "say": "乾燥{かんそう}"
+    "explain": "洗濯{せんたく} = 빨래 · 濯 씻을 탁",
+    "say": "洗濯{せんたく}"
    },
    {
     "type": "choice",
     "kind": "kanji-read",
-    "concept": "k2-灯",
-    "q": "「灯」 어떻게 읽을까요?",
+    "concept": "k2-賢",
+    "q": "「賢い」 어떻게 읽을까요?",
     "options": [
-     "ひ",
-     "する",
-     "つぶ",
-     "ぬる"
-    ],
-    "answer": 0,
-    "explain": "灯{ひ} = 등불·불빛 · 灯 등 등",
-    "say": "灯{ひ}"
-   },
-   {
-    "type": "choice",
-    "kind": "kanji-read",
-    "concept": "k2-肯",
-    "q": "「肯定」 어떻게 읽을까요?",
-    "options": [
+     "かしこい",
+     "こくせき",
      "こうてい",
-     "すずしい",
-     "いっぴき",
-     "いんさつ"
+     "かんそう"
     ],
     "answer": 0,
-    "explain": "肯定{こうてい} = 긍정하다 · 肯 즐길 긍",
-    "say": "肯定{こうてい}"
+    "explain": "賢{かしこ}い = 똑똑해요·현명해요 · 賢 어질 현",
+    "say": "賢{かしこ}い"
    }
   ]
  }

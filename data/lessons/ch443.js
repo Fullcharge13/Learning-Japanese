@@ -1109,6 +1109,21 @@ export const LESSONS = [
    },
    {
     "type": "choice",
+    "kind": "kanji-meaning",
+    "concept": "k2-兆",
+    "q": "「兆」 뜻과 음은?",
+    "options": [
+     "억조 조",
+     "구리 동",
+     "근심 환",
+     "거칠 황"
+    ],
+    "answer": 0,
+    "explain": "兆 억조 조 · 음 チョウ · 훈 きざ(し)",
+    "say": "兆{ちょう}"
+   },
+   {
+    "type": "choice",
     "kind": "kanji-write",
     "concept": "k2-齢",
     "q": "「ねんれい」 한자로 쓰면?",
@@ -2030,18 +2045,18 @@ export const LESSONS = [
   "items": [
    {
     "type": "choice",
-    "kind": "kanji-read",
-    "concept": "k2-床",
-    "q": "「床」 어떻게 읽을까요?",
+    "kind": "kanji-write",
+    "concept": "k2-双",
+    "q": "「ふたご」 한자로 쓰면?",
     "options": [
-     "ゆか",
-     "ほる",
-     "あと",
-     "わん"
+     "双子",
+     "傾く",
+     "依頼",
+     "傾向"
     ],
     "answer": 0,
-    "explain": "床{ゆか} = 마루·바닥 · 床 평상 상",
-    "say": "床{ゆか}"
+    "explain": "双子{ふたご} = 쌍둥이 · 双 두 쌍",
+    "say": "双子{ふたご}"
    },
    {
     "type": "choice",
@@ -2105,6 +2120,21 @@ export const LESSONS = [
    },
    {
     "type": "choice",
+    "kind": "kanji-read",
+    "concept": "k2-炭",
+    "q": "「石炭」 어떻게 읽을까요?",
+    "options": [
+     "せきたん",
+     "あしあと",
+     "こうすい",
+     "かたむく"
+    ],
+    "answer": 0,
+    "explain": "石炭{せきたん} = 석탄 · 炭 숯 탄",
+    "say": "石炭{せきたん}"
+   },
+   {
+    "type": "choice",
     "kind": "kanji-write",
     "concept": "k2-殿",
     "q": "「どの」 한자로 쓰면?",
@@ -2121,32 +2151,17 @@ export const LESSONS = [
    {
     "type": "choice",
     "kind": "kanji-write",
-    "concept": "k2-薄",
-    "q": "「うすぐらい」 한자로 쓰면?",
+    "concept": "k2-奥",
+    "q": "「おくさん」 한자로 쓰면?",
     "options": [
-     "薄暗い",
-     "駐車場",
-     "一般",
-     "予測"
+     "奥さん",
+     "交換",
+     "乗換",
+     "伸ばす"
     ],
     "answer": 0,
-    "explain": "薄暗{うすぐら}い = 어둑해요 · 薄 엷을 박",
-    "say": "薄暗{うすぐら}い"
-   },
-   {
-    "type": "choice",
-    "kind": "kanji-write",
-    "concept": "k2-贈",
-    "q": "「おくりもの」 한자로 쓰면?",
-    "options": [
-     "贈り物",
-     "薄暗い",
-     "伸びる",
-     "駐車場"
-    ],
-    "answer": 0,
-    "explain": "贈{おく}り物{もの} = 선물 (격식) · 贈 줄 증",
-    "say": "贈{おく}り物{もの}"
+    "explain": "奥{おく}さん = 부인 (남의 아내) · 奥 깊을 오",
+    "say": "奥{おく}さん"
    }
   ]
  }

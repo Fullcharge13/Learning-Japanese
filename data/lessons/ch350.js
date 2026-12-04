@@ -336,6 +336,21 @@ export const LESSONS = [
    },
    {
     "type": "choice",
+    "kind": "kanji-meaning",
+    "concept": "k3-浮",
+    "q": "「浮」 뜻과 음은?",
+    "options": [
+     "뜰 부",
+     "놀 유",
+     "짝 우",
+     "덜 제"
+    ],
+    "answer": 0,
+    "explain": "浮 뜰 부 · 음 フ · 훈 う(く)·う(かぶ)·う(かべる)",
+    "say": "浮{ふ}"
+   },
+   {
+    "type": "choice",
     "kind": "kanji-write",
     "concept": "k3-越",
     "q": "「ひっこし」 한자로 쓰면?",
@@ -500,6 +515,21 @@ export const LESSONS = [
     "answer": 0,
     "explain": "除{のぞ}く = 제외하다·없애다 · 除 덜 제",
     "say": "除{のぞ}く"
+   },
+   {
+    "type": "choice",
+    "kind": "kanji-meaning",
+    "concept": "k3-幾",
+    "q": "「幾」 뜻과 음은?",
+    "options": [
+     "몇 기",
+     "넘을 월",
+     "창 창",
+     "클 위"
+    ],
+    "answer": 0,
+    "explain": "幾 몇 기 · 음 キ · 훈 いく(つ)·いく(ら)",
+    "say": "幾{き}"
    },
    {
     "type": "choice",
@@ -2001,32 +2031,32 @@ export const LESSONS = [
    {
     "type": "choice",
     "kind": "kanji-read",
-    "concept": "k3-欲",
-    "q": "「食欲」 어떻게 읽을까요?",
+    "concept": "k3-賛",
+    "q": "「賛成」 어떻게 읽을까요?",
     "options": [
-     "しょくよく",
-     "あやまり",
-     "はずかしい",
-     "あさごはん"
+     "さんせい",
+     "きょうふ",
+     "おしいれ",
+     "かんげい"
     ],
     "answer": 0,
-    "explain": "食欲{しょくよく} = 식욕 · 欲 하고자 할 욕",
-    "say": "食欲{しょくよく}"
+    "explain": "賛成{さんせい} = 찬성하다 · 賛 도울 찬",
+    "say": "賛成{さんせい}"
    },
    {
     "type": "choice",
-    "kind": "kanji-read",
-    "concept": "k3-払",
-    "q": "「払う」 어떻게 읽을까요?",
+    "kind": "kanji-write",
+    "concept": "k3-彼",
+    "q": "「かのじょ」 한자로 쓰면?",
     "options": [
-     "はらう",
-     "おくれ",
-     "さらに",
-     "さがす"
+     "彼女",
+     "一緒",
+     "信頼",
+     "偶然"
     ],
     "answer": 0,
-    "explain": "払{はら}う = 지불하다·내다 · 払 떨칠 불",
-    "say": "払{はら}う"
+    "explain": "彼女{かのじょ} = 그녀 · 彼 저 피",
+    "say": "彼女{かのじょ}"
    },
    {
     "type": "choice",
@@ -2046,17 +2076,17 @@ export const LESSONS = [
    {
     "type": "choice",
     "kind": "kanji-write",
-    "concept": "k3-祖",
-    "q": "「そふ」 한자로 쓰면?",
+    "concept": "k3-探",
+    "q": "「さがす」 한자로 쓰면?",
     "options": [
-     "祖父",
-     "否定",
-     "勤め",
-     "到着"
+     "探す",
+     "到着",
+     "変更",
+     "勤め"
     ],
     "answer": 0,
-    "explain": "祖父{そふ} = 할아버지 (나의) · 祖 할아버지 조",
-    "say": "祖父{そふ}"
+    "explain": "探{さが}す = 찾다 · 探 찾을 탐",
+    "say": "探{さが}す"
    },
    {
     "type": "choice",
@@ -2091,32 +2121,32 @@ export const LESSONS = [
    {
     "type": "choice",
     "kind": "kanji-read",
-    "concept": "k3-破",
-    "q": "「破る」 어떻게 읽을까요?",
+    "concept": "k3-刻",
+    "q": "「時刻」 어떻게 읽을까요?",
     "options": [
-     "やぶる",
-     "ざっし",
-     "さらに",
-     "おくれ"
+     "じこく",
+     "あそび",
+     "おそい",
+     "くれる"
     ],
     "answer": 0,
-    "explain": "破{やぶ}る = 찢다·(약속을) 어기다 · 破 깨뜨릴 파",
-    "say": "破{やぶ}る"
+    "explain": "時刻{じこく} = 시각 · 刻 새길 각",
+    "say": "時刻{じこく}"
    },
    {
     "type": "choice",
-    "kind": "kanji-write",
-    "concept": "k3-込",
-    "q": "「ひとごみ」 한자로 쓰면?",
+    "kind": "kanji-read",
+    "concept": "k3-窓",
+    "q": "「窓」 어떻게 읽을까요?",
     "options": [
-     "人込み",
-     "暮れる",
-     "引越し",
-     "疲れる"
+     "まど",
+     "こむ",
+     "かれ",
+     "せい"
     ],
     "answer": 0,
-    "explain": "人込{ひとご}み = 인파·붐빔 · 込 (일본 한자) 붐비다",
-    "say": "人込{ひとご}み"
+    "explain": "窓{まど} = 창문 · 窓 창 창",
+    "say": "窓{まど}"
    }
   ]
  }

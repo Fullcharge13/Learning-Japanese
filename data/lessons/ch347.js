@@ -1291,6 +1291,21 @@ export const LESSONS = [
    },
    {
     "type": "choice",
+    "kind": "kanji-meaning",
+    "concept": "k3-側",
+    "q": "「側」 뜻과 음은?",
+    "options": [
+     "곁 측",
+     "법 식",
+     "가질 취",
+     "홑 단"
+    ],
+    "answer": 0,
+    "explain": "側 곁 측 · 음 ソク · 훈 がわ·そば",
+    "say": "側{そく}"
+   },
+   {
+    "type": "choice",
     "kind": "kanji-write",
     "concept": "k3-席",
     "q": "「しゅっせき」 한자로 쓰면?",
@@ -2046,32 +2061,32 @@ export const LESSONS = [
    {
     "type": "choice",
     "kind": "kanji-read",
-    "concept": "k3-非",
-    "q": "「是非」 어떻게 읽을까요?",
+    "concept": "k3-識",
+    "q": "「常識」 어떻게 읽을까요?",
     "options": [
-     "ぜひ",
-     "ばん",
-     "せつ",
-     "ほう"
+     "じょうしき",
+     "じょうたつ",
+     "わすれもの",
+     "あいじょう"
     ],
     "answer": 0,
-    "explain": "是非{ぜひ} = 꼭·부디 · 非 아닐 비",
-    "say": "是非{ぜひ}"
+    "explain": "常識{じょうしき} = 상식 · 識 알 식",
+    "say": "常識{じょうしき}"
    },
    {
     "type": "choice",
     "kind": "kanji-read",
-    "concept": "k3-察",
-    "q": "「警察」 어떻게 읽을까요?",
+    "concept": "k3-官",
+    "q": "「警官」 어떻게 읽을까요?",
     "options": [
+     "けいかん",
+     "かんけい",
      "けいさつ",
-     "げんかん",
-     "こうえん",
-     "かんけい"
+     "かんたん"
     ],
     "answer": 0,
-    "explain": "警察{けいさつ} = 경찰 · 察 살필 찰",
-    "say": "警察{けいさつ}"
+    "explain": "警官{けいかん} = 경찰관 · 官 벼슬 관",
+    "say": "警官{けいかん}"
    },
    {
     "type": "choice",
@@ -2121,17 +2136,17 @@ export const LESSONS = [
    {
     "type": "choice",
     "kind": "kanji-read",
-    "concept": "k3-座",
-    "q": "「座る」 어떻게 읽을까요?",
+    "concept": "k3-等",
+    "q": "「上等」 어떻게 읽을까요?",
     "options": [
-     "すわる",
-     "けっか",
-     "おっと",
-     "かかり"
+     "じょうとう",
+     "かんけい",
+     "えんりょ",
+     "じょうしき"
     ],
     "answer": 0,
-    "explain": "座{すわ}る = 앉다 · 座 자리 좌",
-    "say": "座{すわ}る"
+    "explain": "上等{じょうとう} = 고급이에요·훌륭해요 · 等 무리 등",
+    "say": "上等{じょうとう}"
    },
    {
     "type": "choice",

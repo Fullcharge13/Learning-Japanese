@@ -222,3 +222,32 @@ def test_titles_built(built, lv):
     for c in level_chapters(lv):
         ch = _js_const(built / ("ch%d.js" % c["chapter"]), "CHAPTER")
         assert ch["title"] == "%s · %d장 %s" % (lv, c["chapter"] % 100, c["long"]), ch
+
+
+def test_every_lesson_has_items():
+    """문제 없는 레슨은 열자마자 돌아가서 끝낼 수 없고, 뒤 레슨이 다 잠김(최종 검토 Critical)"""
+    import glob
+    empty = []
+    for f in glob.glob(os.path.join(ROOT, "data", "lessons", "ch*.js")):
+        empty += [l["id"] for l in _js_const(f, "LESSONS") if not l["items"]]
+    assert not empty, empty
+
+
+def test_n1_kanji_joyo_only():
+    """N1 한자는 상용한자만(kanji-data grade 9 = 인명용 한자는 JLPT 범위가 아님)"""
+    v = json.load(open(os.path.join(ROOT, "vendor", "kanji", "n1.json"), encoding="utf-8"))
+    assert len(v) == 985 and not {"祐", "琳", "麟", "蓉", "亨", "邑"} & set(v)
+
+
+@pytest.mark.parametrize("lv", LV)
+def test_wordless_kanji_get_meaning_question(built, lv):
+    """이 급수까지의 단어에 안 나오는 한자도 문제 하나(뜻·음 고르기)를 가짐 → 개념이 복습에 쓰임"""
+    ks = {r["kanji"] for r in csv.DictReader(open(_data(lv, "kanji.csv"), encoding="utf-8"))}
+    got = set()
+    for n in _chs(lv, "kanji"):
+        for l in _js_const(built / ("ch%d.js" % n), "LESSONS"):
+            got |= {it["concept"][3:] for it in l["items"]}
+            for it in l["items"]:
+                if it.get("kind") == "kanji-meaning":
+                    assert len(set(it["options"])) == 4 and it["options"][it["answer"]] and "{" in it["say"], it
+    assert got == ks, sorted(ks - got)[:20]

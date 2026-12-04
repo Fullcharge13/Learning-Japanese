@@ -351,6 +351,21 @@ export const LESSONS = [
    },
    {
     "type": "choice",
+    "kind": "kanji-meaning",
+    "concept": "k2-翌",
+    "q": "「翌」 뜻과 음은?",
+    "options": [
+     "다음날 익",
+     "가루 분",
+     "감출 장",
+     "길쌈할 적"
+    ],
+    "answer": 0,
+    "explain": "翌 다음날 익 · 음 ヨク · 훈 -",
+    "say": "翌{よく}"
+   },
+   {
+    "type": "choice",
     "kind": "kanji-write",
     "concept": "k2-符",
     "q": "「ふごう」 한자로 쓰면?",
@@ -1787,6 +1802,21 @@ export const LESSONS = [
    },
    {
     "type": "choice",
+    "kind": "kanji-meaning",
+    "concept": "k2-諸",
+    "q": "「諸」 뜻과 음은?",
+    "options": [
+     "모두 제",
+     "겹칠 복",
+     "가루 분",
+     "나물 채"
+    ],
+    "answer": 0,
+    "explain": "諸 모두 제 · 음 ショ · 훈 -",
+    "say": "諸{しょ}"
+   },
+   {
+    "type": "choice",
     "kind": "kanji-write",
     "concept": "k2-臓",
     "q": "「しんぞう」 한자로 쓰면?",
@@ -2001,77 +2031,17 @@ export const LESSONS = [
    {
     "type": "choice",
     "kind": "kanji-write",
-    "concept": "k2-裏",
-    "q": "「うらぐち」 한자로 쓰면?",
+    "concept": "k2-装",
+    "q": "「ほうそう」 한자로 쓰면?",
     "options": [
-     "裏口",
-     "切符",
+     "包装",
      "大陸",
-     "劇場"
+     "対照",
+     "単純"
     ],
     "answer": 0,
-    "explain": "裏口{うらぐち} = 뒷문 · 裏 속 리",
-    "say": "裏口{うらぐち}"
-   },
-   {
-    "type": "choice",
-    "kind": "kanji-write",
-    "concept": "k2-敬",
-    "q": "「けいご」 한자로 쓰면?",
-    "options": [
-     "敬語",
-     "単純",
-     "口紅",
-     "劇場"
-    ],
-    "answer": 0,
-    "explain": "敬語{けいご} = 경어·존댓말 · 敬 공경 경",
-    "say": "敬語{けいご}"
-   },
-   {
-    "type": "choice",
-    "kind": "kanji-read",
-    "concept": "k2-掃",
-    "q": "「掃除」 어떻게 읽을까요?",
-    "options": [
-     "そうじ",
-     "たから",
-     "さとう",
-     "しそん"
-    ],
-    "answer": 0,
-    "explain": "掃除{そうじ} = 청소 · 掃 쓸 소",
-    "say": "掃除{そうじ}"
-   },
-   {
-    "type": "choice",
-    "kind": "kanji-write",
-    "concept": "k2-泥",
-    "q": "「どろぼう」 한자로 쓰면?",
-    "options": [
-     "泥棒",
-     "大陸",
-     "子孫",
-     "出版"
-    ],
-    "answer": 0,
-    "explain": "泥棒{どろぼう} = 도둑 · 泥 진흙 니",
-    "say": "泥棒{どろぼう}"
-   },
-   {
-    "type": "choice",
-    "kind": "kanji-read",
-    "concept": "k2-菜",
-    "q": "「野菜」 어떻게 읽을까요?",
-    "options": [
-     "やさい",
-     "おがむ",
-     "ざっし",
-     "こうか"
-    ],
-    "answer": 0,
-    "explain": "野菜{やさい} = 채소 · 菜 나물 채",
-    "say": "野菜{やさい}"
+    "explain": "包装{ほうそう} = 포장 · 装 꾸밀 장",
+    "say": "包装{ほうそう}"
    },
    {
     "type": "choice",
@@ -2090,33 +2060,93 @@ export const LESSONS = [
    },
    {
     "type": "choice",
-    "kind": "kanji-write",
-    "concept": "k2-純",
-    "q": "「じゅんじょう」 한자로 쓰면?",
+    "kind": "kanji-read",
+    "concept": "k2-普",
+    "q": "「普通」 어떻게 읽을까요?",
     "options": [
-     "純情",
-     "実績",
-     "出版",
-     "口紅"
+     "ふつう",
+     "おせん",
+     "けいい",
+     "こうか"
     ],
     "answer": 0,
-    "explain": "純情{じゅんじょう} = 순진해요·순정적이에요 · 純 순수할 순",
-    "say": "純情{じゅんじょう}"
+    "explain": "普通{ふつう} = 보통 · 普 넓을 보",
+    "say": "普通{ふつう}"
    },
    {
     "type": "choice",
     "kind": "kanji-write",
-    "concept": "k2-棒",
-    "q": "「ぼう」 한자로 쓰면?",
+    "concept": "k2-掃",
+    "q": "「はく」 한자로 쓰면?",
     "options": [
-     "棒",
-     "帯",
-     "党",
-     "板"
+     "掃く",
+     "劇場",
+     "尊敬",
+     "包装"
     ],
     "answer": 0,
-    "explain": "棒{ぼう} = 막대기 · 棒 막대 봉",
-    "say": "棒{ぼう}"
+    "explain": "掃{は}く = 쓸다 · 掃 쓸 소",
+    "say": "掃{は}く"
+   },
+   {
+    "type": "choice",
+    "kind": "kanji-read",
+    "concept": "k2-粉",
+    "q": "「粉」 어떻게 읽을까요?",
+    "options": [
+     "こな",
+     "そん",
+     "あむ",
+     "いた"
+    ],
+    "answer": 0,
+    "explain": "粉{こな} = 가루 · 粉 가루 분",
+    "say": "粉{こな}"
+   },
+   {
+    "type": "choice",
+    "kind": "kanji-read",
+    "concept": "k2-著",
+    "q": "「著者」 어떻게 읽을까요?",
+    "options": [
+     "ちょしゃ",
+     "えいえん",
+     "あずかる",
+     "あらわす"
+    ],
+    "answer": 0,
+    "explain": "著者{ちょしゃ} = 저자 · 著 나타날 저",
+    "say": "著者{ちょしゃ}"
+   },
+   {
+    "type": "choice",
+    "kind": "kanji-meaning",
+    "concept": "k2-諸",
+    "q": "「諸」 뜻과 음은?",
+    "options": [
+     "모두 제",
+     "겹칠 복",
+     "가루 분",
+     "나물 채"
+    ],
+    "answer": 0,
+    "explain": "諸 모두 제 · 음 ショ · 훈 -",
+    "say": "諸{しょ}"
+   },
+   {
+    "type": "choice",
+    "kind": "kanji-write",
+    "concept": "k2-泥",
+    "q": "「どろぼう」 한자로 쓰면?",
+    "options": [
+     "泥棒",
+     "大陸",
+     "子孫",
+     "出版"
+    ],
+    "answer": 0,
+    "explain": "泥棒{どろぼう} = 도둑 · 泥 진흙 니",
+    "say": "泥棒{どろぼう}"
    }
   ]
  }

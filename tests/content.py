@@ -68,7 +68,7 @@ def check_kind(it):
         errs.append("bad answer %r" % it.get("answer"))
     if k != "kanji-write" and any(_bare(x) for x in o):
         errs.append("kanji without furigana in options %r" % o)
-    if k != "kanji-read" and _bare(it.get("q")):
+    if k not in ("kanji-read", "kanji-meaning") and _bare(it.get("q")):  # 한자 읽기·뜻 문제는 한자를 그대로 보여 줌
         errs.append("kanji without furigana in question %r" % it.get("q"))
     if it.get("sentence") and _bare(it["sentence"].get("jp")):
         errs.append("kanji without furigana in sentence %r" % it["sentence"])

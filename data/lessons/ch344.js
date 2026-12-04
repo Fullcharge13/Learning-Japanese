@@ -1730,6 +1730,21 @@ export const LESSONS = [
    },
    {
     "type": "choice",
+    "kind": "kanji-meaning",
+    "concept": "k3-船",
+    "q": "「船」 뜻과 음은?",
+    "options": [
+     "배 선",
+     "돌 석",
+     "두 량",
+     "쌀 미"
+    ],
+    "answer": 0,
+    "explain": "船 배 선 · 음 セン · 훈 ふね·ふな",
+    "say": "船{せん}"
+   },
+   {
+    "type": "choice",
     "kind": "kanji-write",
     "concept": "k3-雪",
     "q": "「ゆき」 한자로 쓰면?",

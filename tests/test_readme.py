@@ -18,9 +18,9 @@ def test_facts_from_data():
     assert f["n4_words"] == 628 and f["n4_chapters"] == 26 and f["n4_grammar"] == 30 and f["n4_kanji"] == 166
     assert f["n4_reading"] == 12 and f["n4_listening"] == 20 and f["n4_mock"] == 3
     # N3~N1 (N3~N1 설계 2026-12-03)
-    assert (f["n3_words"], f["n2_words"], f["n1_words"]) == (2098, 1619, 2623)
-    assert (f["n3_kanji"], f["n2_kanji"], f["n1_kanji"]) == (367, 367, 1232)
-    assert (f["n3_chapters"], f["n2_chapters"], f["n1_chapters"]) == (53, 47, 78)
+    assert (f["n3_words"], f["n2_words"], f["n1_words"]) == (2098, 1618, 2623)
+    assert (f["n3_kanji"], f["n2_kanji"], f["n1_kanji"]) == (367, 367, 985)
+    assert (f["n3_chapters"], f["n2_chapters"], f["n1_chapters"]) == (53, 47, 74)
     for lv in ("n3", "n2", "n1"):
         assert (f[lv + "_grammar"], f[lv + "_reading"], f[lv + "_listening"], f[lv + "_mock"]) == (30, 12, 20, 3)
         assert f[lv + "_lessons"] > 100

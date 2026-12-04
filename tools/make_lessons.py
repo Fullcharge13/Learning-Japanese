@@ -405,6 +405,11 @@ def kanji_words(words=None, ks=None):
     return out
 
 
+def hira(s):
+    """가타카나 → 히라가나(음 읽기를 후리가나로)"""
+    return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in s)
+
+
 def _kanji_readings(r):
     """카드에 보일 읽기: 한자 표(data/jlpt-n*-kanji.csv)의 손으로 고른 칸(음 가타카나, 훈 오쿠리가나 괄호). KANJIDIC 앞 두 읽기는 드문 읽기가 섞여서"""
     return [x for x in r["on"].split("·") if x != "-"], [x for x in r["kun"].split("·") if x != "-"]
@@ -448,9 +453,17 @@ def build_kanji_chapter(chapter, words=None, level="N5"):
         unit_ks, items, cards = [k for k in ks if k["unit"] == u], [], []
         for k in unit_ks:
             ws = mine[k["kanji"]]
-            if not ws:  # 이 급수까지의 단어에 안 나오는 한자: 카드만(문제 없음)
+            if not ws:  # 이 급수까지의 단어에 안 나오는 한자: 카드 + (N3부터) 뜻·음 고르기 한 문제
                 on, kun = _kanji_readings(k)
                 cards.append({"jp": k["kanji"], "ko": "%s · 음 %s · 훈 %s" % (k["ko"], "·".join(on) or "-", "·".join(kun) or "-")})
+                if level in UPPER:  # N5·N4는 생성물 그대로(私는 카드만)
+                    mo = _pick(k["ko"], [x["ko"] for x in ks], L["k"] + k["kanji"] + ":m")
+                    rd = (hira(on[0]) if on else kun[0].split("(")[0])
+                    if mo:
+                        items.append({"type": "choice", "kind": "kanji-meaning", "concept": L["k"] + k["kanji"],
+                                      "q": "「%s」 뜻과 음은?" % k["kanji"], "options": mo, "answer": 0,
+                                      "explain": "%s %s · 음 %s · 훈 %s" % (k["kanji"], k["ko"], "·".join(on) or "-", "·".join(kun) or "-"),
+                                      "say": "%s{%s}" % (k["kanji"], rd)})
                 continue
             a, b = ws[0], ws[1] if len(ws) > 1 else ws[0]
             cid = L["k"] + k["kanji"]
