@@ -626,6 +626,11 @@ def test_exam_done_has_no_empty_summary():
         assert n == 0
 
 
+def _jlpt_chapters():
+    """JLPT 길 장 번호 전부(N5 1xx … N1 5xx)"""
+    return sorted(int(f[2:-3]) for f in os.listdir(os.path.join(ROOT, "data", "lessons")) if f.endswith(".js") and int(f[2:-3]) >= 100)
+
+
 def _lesson_ids(chapters):
     ids = []
     for n in chapters:
@@ -1205,13 +1210,30 @@ def test_n4_lesson_returns_to_n4():
         assert not a.errors, a.errors
 
 
+def test_n1_lesson_returns_to_n1():
+    """N1 첫 레슨(501-1)을 풀고 「계속」 → JLPT 화면이 N1로, 완료 제목 「N1 · 1-1 끝!」, 「N2를 먼저 끝내면 좋아요」"""
+    with App("iPhone 17", save=_kana_done_save()) as a:
+        a.start()
+        a.page.click('[data-go="jlpt"]')
+        a.page.click('.levels .level:has-text("N1")')
+        assert "N2를 먼저 끝내면 좋아요" in a.page.inner_text(".screen.jlpt")
+        a.page.click("#jlpt-continue")
+        a.play("501-1")
+        a.dismiss()
+        assert "N1 · 1-1 끝!" in a.page.inner_text(".done-hero h1")
+        a.page.click("#home")
+        a.page.wait_for_selector(".screen.jlpt")
+        assert _chips(a)["N1"] == "true" and "N1 · 1장" in a.page.inner_text("#jlpt-continue")
+        assert not a.errors, a.errors
+
+
 def test_settings_jlpt_n4_group():
-    """설정 「학습 내용」에 JLPT N5·N4 묶음 둘(각각 앞 3장 + 더보기)"""
+    """설정 「학습 내용」에 JLPT 급수마다 묶음(각각 앞 3장 + 더보기)"""
     with App("iPhone 17", save=_kana_done_save()) as a:
         a.start()
         _to_settings(a)
         titles = a.js("() => [...document.querySelectorAll('.jlpt-course h2')].map((e) => e.textContent)")
-        assert titles == ["JLPT N5", "JLPT N4"], titles
+        assert titles == ["JLPT N5", "JLPT N4", "JLPT N3", "JLPT N2", "JLPT N1"], titles
         n4 = a.js("() => [...document.querySelectorAll('.jlpt-course')][1].querySelectorAll('li:not([hidden])').length")
         assert n4 == 3, n4
         assert not a.errors, a.errors
@@ -1278,14 +1300,15 @@ def test_badges_lessons_split():
 def test_badges_jlpt_all_levels():
     """배지 화면 JLPT 수는 모든 급수 합: N5를 다 끝내 첫 급수가 N4여도 N5 진도가 0으로 보이지 않음"""
     seed = _kana_done_save()
-    n5 = _lesson_ids(range(101, 125)); n4 = _lesson_ids(range(201, 227))
+    n5 = _lesson_ids(range(101, 125))
+    total = len(_lesson_ids(_jlpt_chapters()))
     seed["completed_lessons"] = seed["completed_lessons"] + n5
     with App("iPhone 17", save=seed) as a:
         a.start()
         a.page.click('[data-go="badges"]')
         a.page.wait_for_selector(".screen.badges")
         txt = a.page.inner_text(".screen.badges")
-        assert "JLPT %d/%d" % (len(n5), len(n5) + len(n4)) in txt, txt
+        assert "JLPT %d/%d" % (len(n5), total) in txt, txt
         assert not a.errors, a.errors
 
 
