@@ -5,7 +5,7 @@ import { newSession, mark as markConcept, touchResult, logSubmit, finishInfo } f
 import { packResume, restoreSession, hasProgress } from "../resume.js";
 import { yukiImg } from "../yuki.js";
 import { esc, icon, bar, codeBlock, dialog, riaSays, cardExample, sayBtn, listenBox } from "./dom.js";
-import { ruby, plain } from "../ruby.js"; // 문장 만들기 카드도 후리가나(가나 카드는 그대로)
+import { ruby, plain, jaLang } from "../ruby.js"; // 문장 만들기 카드도 후리가나(가나 카드는 그대로)
 import { shuffleChoices, shuffleOrder, newSeed } from "../shuffle.js";
 import { reviewPool } from "../lessondata.js";
 import { shortLessonId } from "../track.js";
@@ -219,7 +219,7 @@ function run(root, ctx, lesson, review, resumed = null, back = "home") {
       ${text ? `<p class="result-explain">${ruby(text)}${sayBtn(say)}</p>` : ""}
       <div class="ria-row small">
         <div class="ria-wrap${ok ? " jump" : ""}">${yukiImg({ face: line.face, size: 64 })}<span class="sfx" aria-hidden="true">${esc(sfx)}</span></div>
-        <p class="bubble">${ruby(line.text)}</p>
+        <p class="bubble"${jaLang(line.text)}>${ruby(line.text)}</p>
       </div>
     </div>
     <button class="btn ${ok ? "primary" : "coral"} wide" id="cont">계속</button>`;
@@ -277,7 +277,7 @@ function run(root, ctx, lesson, review, resumed = null, back = "home") {
       <h1 class="lesson-title">${esc(lesson.title)}</h1>
       <div class="ria-row">
         <div class="ria-wrap">${yukiImg({ face: first ? "smile" : "think", size: 84 })}</div>
-        <p class="bubble">${ruby(c.say)}</p>
+        <p class="bubble"${jaLang(c.say)}>${ruby(c.say)}</p>
       </div>
       ${cardExample(c)}
     </article>`;
@@ -301,7 +301,7 @@ function run(root, ctx, lesson, review, resumed = null, back = "home") {
     // 질문 옆 🔊는 생성기가 qSay로 표시한 일→한 문제만(가나 소리·한→일은 들으면 답이 됨)
     // 듣기 문제는 글자 없이 🔊만(음성이 안 되는 기기는 글자로, dom.listenBox)
     const say = it.kind === "listen" ? listenBox(it.say) : it.qSay && it.say ? `<p class="q-say">${sayBtn(it.say)}</p>` : "";
-    return `${tag}<h1 class="q">${ruby(q)}</h1>${say}
+    return `${tag}<h1 class="q"${jaLang(q)}>${ruby(q)}</h1>${say}
       ${it.sentence ? sentenceBox(it.sentence) : ""}
       ${it.code ? codeBlock(it.code) : ""}`;
   }
@@ -313,7 +313,7 @@ function run(root, ctx, lesson, review, resumed = null, back = "home") {
     let pick = -1;
     body.innerHTML = `<article class="item">${itemHead(cur)}
       <div class="options" role="radiogroup" aria-label="보기">${it.options.map((o, i) =>
-        `<button class="opt" role="radio" aria-checked="false" data-i="${i}"><span class="opt-key" aria-hidden="true">${i + 1}</span><span class="opt-text">${ruby(o)}</span></button>`).join("")}</div>
+        `<button class="opt" role="radio" aria-checked="false" data-i="${i}"><span class="opt-key" aria-hidden="true">${i + 1}</span><span class="opt-text"${jaLang(o)}>${ruby(o)}</span></button>`).join("")}</div>
     </article>`;
     const act = footButton("확인", { disabled: true });
     body.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => {
@@ -323,7 +323,7 @@ function run(root, ctx, lesson, review, resumed = null, back = "home") {
     }));
     act.addEventListener("click", () => {
       if (pick < 0) return;
-      judged(cur, pick === it.answer, `<p class="answer">정답: <span>${ruby(it.options[it.answer])}</span></p>`);
+      judged(cur, pick === it.answer, `<p class="answer">정답: <span${jaLang(it.options[it.answer])}>${ruby(it.options[it.answer])}</span></p>`);
     });
   }
 

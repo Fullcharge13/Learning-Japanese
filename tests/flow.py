@@ -1473,6 +1473,26 @@ def test_reading_keeps_lines():
         assert not a.errors, a.errors
 
 
+def test_japanese_typography():
+    """일본어 글은 글자 사이에서 줄을 바꾸고(keep-all 아님), 문제·보기에 lang=ja, 후리가나는 한자를 벌리지 않고, 길 라벨 배경은 글자 폭에 맞음"""
+    with App("iPhone 17e") as a:
+        a.start()
+        _to_settings(a)
+        a.page.click("#dev")
+        _play_to_item(a, "572-5", 0)
+        st = a.js("""() => ({
+          sent: getComputedStyle(document.querySelector('article.item .sent-jp')).wordBreak,
+          q: document.querySelector('article.item .q').lang,
+          opt: document.querySelector('article.item .opt-text').lang,
+          align: getComputedStyle(document.querySelector('article.item ruby')).rubyAlign })""")
+        assert st == {"sent": "normal", "q": "ja", "opt": "ja", "align": "center"}, st
+        a.js("() => window.__ria.ctx.show('jlpt')")
+        a.page.wait_for_selector(".screen.jlpt .node-label")
+        w = a.js("() => document.querySelector('.screen.jlpt .node-label').getBoundingClientRect().width")
+        assert w < 100, w
+        assert not a.errors, a.errors
+
+
 def test_settings_jlpt_more():
     """설정 「JLPT N5」 목록: 앞 3장만, 「더보기」로 20장 전체, 「접기」로 다시 3장"""
     with App("iPhone 17", save=_kana_done_save()) as a:

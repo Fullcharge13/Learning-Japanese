@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ruby, kana, plain } from "../../src/ruby.js";
+import { ruby, kana, plain, jaLang } from "../../src/ruby.js";
 
 test("ruby: kanji{reading} becomes <ruby>", () => {
   assert.equal(ruby("学生{がくせい}です"), "<ruby>学生<rt>がくせい</rt></ruby>です");
@@ -33,4 +33,10 @@ test("kana and plain", () => {
   assert.equal(kana("行{い}きます"), "いきます");
   assert.equal(plain("コーヒー"), "コーヒー");
   assert.equal(kana(undefined), "");
+});
+
+test("jaLang: lang=ja only for text with no Hangul", () => {
+  assert.equal(jaLang("会議{かいぎ}では相{あい}づちを打{う}たない"), ' lang="ja"');
+  assert.equal(jaLang("「営」 뜻과 음은?"), "");
+  assert.equal(jaLang(""), "");
 });
