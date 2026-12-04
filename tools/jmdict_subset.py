@@ -4,7 +4,7 @@
     python3 tools/jmdict_subset.py /path/to/jamdict.db
 
 - 사전: JMdict(EDRDG, CC BY-SA 4.0). jamdict-data(pip) 패키지의 jamdict.db(sqlite)를 쓴다.
-- 가나 장(pos=kana)은 빼고, JLPT 단어 표(data/jlpt-n5.csv·jlpt-n4.csv)의 새 단어도 넣어, 단어마다 (표기, 읽기) 후보를 만들어 사전에 있는 쌍만 vendor/jmdict/subset.json에 담는다.
+- 가나 장(pos=kana)은 빼고, JLPT 단어 표(data/jlpt-n5.csv … jlpt-n1.csv)의 새 단어도 넣어, 단어마다 (표기, 읽기) 후보를 만들어 사전에 있는 쌍만 vendor/jmdict/subset.json에 담는다.
   「行{い}きます」처럼 ます꼴 동사는 사전형 후보(行く/いく, 行きる/いきる …)로 찾는다.
 - 사전에서 못 찾은 단어는 이름을 찍고 1로 끝난다.
 """
@@ -55,8 +55,8 @@ def main(db_path):
     db = sqlite3.connect(db_path)
     pairs, missing = set(), []
     from jlpt_n5 import load_jlpt  # JLPT 단어 표의 새 단어도(조수사 말 pos=num은 사전 표제어가 아니라 뺌)
-    n4 = os.path.join(ROOT, "data", "jlpt-n4.csv")  # N4 단어 표(N4 설계 2026-11-30)도
-    jlpt = [{"id": r["id"], "jp": r["jp"], "pos": r["pos"]} for path in (None, n4) if path is None or os.path.exists(path)
+    ups = [os.path.join(ROOT, "data", "jlpt-%s.csv" % lv) for lv in ("n4", "n3", "n2", "n1")]  # N4(2026-11-30)·N3~N1(2026-12-03) 단어 표도
+    jlpt = [{"id": r["id"], "jp": r["jp"], "pos": r["pos"]} for path in [None] + ups if path is None or os.path.exists(path)
             for r in (load_jlpt() if path is None else load_jlpt(path)) if not r["shared"] and r["pos"] != "num"]
     for w in load_words(os.path.join(ROOT, "data", "words.csv")) + jlpt:
         if w["pos"] == "kana":

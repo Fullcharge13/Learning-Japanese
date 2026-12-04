@@ -421,7 +421,7 @@ def build_kanji_chapter(chapter, words=None, level="N5"):
     L = LEVELS[level]
     allk = load_kanji(L["kanji"])
     ks = [k for k in allk if k["chapter"] == chapter]
-    kw = kanji_words(words, allk)
+    kw = kanji_words(words, ks)  # 이 장 한자만(N1 1,232자 × 장마다 전부는 느림)
     title = CHAPTER_TITLES[chapter]
     # 한 장 안에서 단어 하나는 한자 하나에만(天気를 天·気가 같이 쓰지 않게). 다른 단어가 없으면 그대로
     # N4부터: 먼저 한자마다 하나씩, 남은 단어로 두 번째(研究처럼 두 한자가 한 단어만 가질 때 둘 다 문제를 갖게).
