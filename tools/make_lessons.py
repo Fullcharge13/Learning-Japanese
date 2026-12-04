@@ -50,6 +50,20 @@ JLPT_TITLES = {101: ("숫자·조수사", "숫자"), 102: ("날짜·요일·시�
                215: ("문법 1", "문법"), 216: ("문법 2", "문법"), 217: ("문법 3", "문법"), 218: ("문법 4", "문법"), 219: ("문법 5", "문법"),
                220: ("한자 1", "한자"), 221: ("한자 2", "한자"), 222: ("한자 3", "한자"), 223: ("한자 4", "한자"),
                224: ("독해", "독해"), 225: ("청해", "청해"), 226: ("모의고사", "모의고사")}
+# N3·N2·N1(N3~N1 설계 §2): 장 제목은 data/jlpt-nX-chapters.csv(chapter, long, short, kind — word·grammar·kanji·reading·listening·mock)
+UPPER = ("N3", "N2", "N1")
+
+
+def level_chapters(lv):
+    path = os.path.join(ROOT, "data", "jlpt-%s-chapters.csv" % lv.lower())
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8", newline="") as f:
+        return [dict(r, chapter=int(r["chapter"])) for r in csv.DictReader(f)]
+
+
+for _lv in UPPER:
+    JLPT_TITLES.update({r["chapter"]: (r["long"], r["short"]) for r in level_chapters(_lv)})
 for _n, (_long, _short) in JLPT_TITLES.items():
     CHAPTER_TITLES[_n] = "N%d · %d장 %s" % (6 - _n // 100, _n % 100, _long)  # 1xx → N5, 2xx → N4
 
@@ -347,6 +361,19 @@ LEVELS = {
 }
 
 
+def level_row(lv, rows):
+    """N3·N2·N1 급수 표 한 줄: 장 번호는 장 표(kind)에서, 파일·접두는 급수 이름에서"""
+    first = lambda kind: min((r["chapter"] for r in rows if r["kind"] == kind), default=None)  # noqa: E731
+    n, f = lv[1], lv.lower()
+    return {"grammar": _data("jlpt-%s-grammar.json" % f), "kanji": _data("jlpt-%s-kanji.csv" % f), "kanji_from": first("kanji"),
+            "k": "k%s-" % n, "reading": _data("jlpt-%s-reading.json" % f), "listening": _data("jlpt-%s-listening.json" % f),
+            "mock": _data("jlpt-%s-mock.json" % f), "reading_ch": first("reading"), "listening_ch": first("listening"),
+            "mock_ch": first("mock"), "m": "m%s-" % n, "tag": "%s · " % lv}
+
+
+LEVELS.update({lv: level_row(lv, level_chapters(lv)) for lv in UPPER if level_chapters(lv)})
+
+
 # ---- N5 한자(118~119장, N5 완성 설계 §5): 훈음 data/jlpt-n5-kanji.csv, 읽기 vendor/kanji/n5.json(KANJIDIC) ----
 KANJI_FILE = os.path.join(ROOT, "data", "jlpt-n5-kanji.csv")
 
@@ -378,6 +405,11 @@ def kanji_words(words=None, ks=None):
     return out
 
 
+def hira(s):
+    """가타카나 → 히라가나(음 읽기를 후리가나로)"""
+    return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in s)
+
+
 def _kanji_readings(r):
     """카드에 보일 읽기: 한자 표(data/jlpt-n*-kanji.csv)의 손으로 고른 칸(음 가타카나, 훈 오쿠리가나 괄호). KANJIDIC 앞 두 읽기는 드문 읽기가 섞여서"""
     return [x for x in r["on"].split("·") if x != "-"], [x for x in r["kun"].split("·") if x != "-"]
@@ -394,7 +426,7 @@ def build_kanji_chapter(chapter, words=None, level="N5"):
     L = LEVELS[level]
     allk = load_kanji(L["kanji"])
     ks = [k for k in allk if k["chapter"] == chapter]
-    kw = kanji_words(words, allk)
+    kw = kanji_words(words, ks)  # 이 장 한자만(N1 1,232자 × 장마다 전부는 느림)
     title = CHAPTER_TITLES[chapter]
     # 한 장 안에서 단어 하나는 한자 하나에만(天気를 天·気가 같이 쓰지 않게). 다른 단어가 없으면 그대로
     # N4부터: 먼저 한자마다 하나씩, 남은 단어로 두 번째(研究처럼 두 한자가 한 단어만 가질 때 둘 다 문제를 갖게).
@@ -421,9 +453,17 @@ def build_kanji_chapter(chapter, words=None, level="N5"):
         unit_ks, items, cards = [k for k in ks if k["unit"] == u], [], []
         for k in unit_ks:
             ws = mine[k["kanji"]]
-            if not ws:  # 이 급수까지의 단어에 안 나오는 한자: 카드만(문제 없음)
+            if not ws:  # 이 급수까지의 단어에 안 나오는 한자: 카드 + (N3부터) 뜻·음 고르기 한 문제
                 on, kun = _kanji_readings(k)
                 cards.append({"jp": k["kanji"], "ko": "%s · 음 %s · 훈 %s" % (k["ko"], "·".join(on) or "-", "·".join(kun) or "-")})
+                if level in UPPER:  # N5·N4는 생성물 그대로(私는 카드만)
+                    mo = _pick(k["ko"], [x["ko"] for x in ks], L["k"] + k["kanji"] + ":m")
+                    rd = (hira(on[0]) if on else kun[0].split("(")[0])
+                    if mo:
+                        items.append({"type": "choice", "kind": "kanji-meaning", "concept": L["k"] + k["kanji"],
+                                      "q": "「%s」 뜻과 음은?" % k["kanji"], "options": mo, "answer": 0,
+                                      "explain": "%s %s · 음 %s · 훈 %s" % (k["kanji"], k["ko"], "·".join(on) or "-", "·".join(kun) or "-"),
+                                      "say": "%s{%s}" % (k["kanji"], rd)})
                 continue
             a, b = ws[0], ws[1] if len(ws) > 1 else ws[0]
             cid = L["k"] + k["kanji"]
@@ -572,7 +612,7 @@ def jlpt_words(base):
     from jlpt_n5 import load_jlpt
     by = {w["id"]: w for w in base}
     out = []
-    for level, path in ((1, JLPT_N5_FILE), (2, JLPT_N4_FILE)):
+    for level, path in ((1, JLPT_N5_FILE), (2, JLPT_N4_FILE)) + tuple((i, _data("jlpt-%s.csv" % lv.lower())) for i, lv in enumerate(UPPER, 3)):
         if not os.path.exists(path):
             continue
         for n, r in enumerate(load_jlpt(path), start=1):
@@ -602,7 +642,7 @@ def main(out_dir=None, words_file=None, concepts_file=None, examples_file=None, 
     # JLPT 급수마다(N4 설계 §5): 원본 파일이 있는 장만 만든다. 모의고사는 같은 급수 앞 장이 다 만들어진 뒤(정렬상 마지막)
     extra, names_extra = {}, []
     for lv, L in (LEVELS.items() if jlpt else []):
-        lo = 100 if lv == "N5" else 200
+        lo = (6 - int(lv[1])) * 100  # N5 100 · N4 200 · N3 300 · N2 400 · N1 500
         lv_words = [w for w in words if w["chapter"] < lo + 100]  # 한자 문제는 그 급수까지의 단어에서(N5는 N4가 들어와도 그대로)
         if os.path.exists(L["grammar"]):
             g = load_grammar(L["grammar"])
@@ -648,6 +688,9 @@ def main(out_dir=None, words_file=None, concepts_file=None, examples_file=None, 
             f.write("export const N5_IDS = %s;\n" % json.dumps([w["id"] for w in jlpt if w["chapter"] < 200], ensure_ascii=False))
             f.write("// N4_IDS: JLPT N4 단어 표(data/jlpt-n4.csv)의 단어 id, 표 순서\n")
             f.write("export const N4_IDS = %s;\n" % json.dumps([w["id"] for w in jlpt if 200 < w["chapter"] < 300], ensure_ascii=False))
+            for lv in UPPER:  # N3~N1 설계 §4
+                lo = (6 - int(lv[1])) * 100
+                f.write("export const %s_IDS = %s;\n" % (lv, json.dumps([w["id"] for w in jlpt if lo < w["chapter"] < lo + 100], ensure_ascii=False)))
     print("%d words, %d lessons" % (len(words), total))
 
 

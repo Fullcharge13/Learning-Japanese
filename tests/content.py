@@ -32,7 +32,7 @@ process.stdout.write(JSON.stringify(out));
 """
 LESSON_KEYS = {"id", "chapter", "title", "goal", "summary", "cards", "items"}
 TYPES = {"choice", "order", "check"}
-ZH = re.compile(r"[课们这么吗吧呢没说认识单词语继续题错对关习个开时间样让进后门]")
+ZH = re.compile(r"[课们这么吗吧呢说认识单词语继续题错对关习个开时间样让进门]")  # 没·后는 일본어 한자(没落·皇后)라 뺌(N3~N1)
 ROMAJI = re.compile(r"[A-Za-z]")
 BARE = re.compile(r"[\u3400-\u9fff々]")
 RUBY_RE = re.compile(r"([㐀-鿿々〆ヶ]+)\{([^{}]+)\}")
@@ -68,7 +68,7 @@ def check_kind(it):
         errs.append("bad answer %r" % it.get("answer"))
     if k != "kanji-write" and any(_bare(x) for x in o):
         errs.append("kanji without furigana in options %r" % o)
-    if k != "kanji-read" and _bare(it.get("q")):
+    if k not in ("kanji-read", "kanji-meaning") and _bare(it.get("q")):  # 한자 읽기·뜻 문제는 한자를 그대로 보여 줌
         errs.append("kanji without furigana in question %r" % it.get("q"))
     if it.get("sentence") and _bare(it["sentence"].get("jp")):
         errs.append("kanji without furigana in sentence %r" % it["sentence"])

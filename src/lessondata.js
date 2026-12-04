@@ -1,6 +1,6 @@
 // 장 따로 불러오기 (v0.3 작업 1, 설계 docs/specs/2026-10-30-장-따로-불러오기-설계.md)
 //
-// - 레슨 목록(index): 장 번호·제목, 레슨 id·title·goal·summary·isExam, 레슨이 쓰는 개념 id. 학습 길·설정·진도·배지는 이것만 쓴다.
+// - 레슨 목록(index): 장 번호·제목, 레슨 id·title·goal·isExam, 레슨이 쓰는 개념 id. 학습 길·설정·진도·배지는 이것만 쓴다.
 //   심화 레슨(v0.7)은 장의 `advanced` 칸에 따로(id·title·goal·concepts·isAdvanced). ADVANCED가 없는 장은 이 칸이 없다.
 // - 장 파일(lessons/chN-<지문8자>.json): 장 하나의 { CHAPTER, LESSONS, ADVANCED? } 전체. 레슨을 열 때 getChapter(n)으로 받는다.
 // - 배포판: build.py가 window.RIA_LESSON_INDEX와 window.RIA_CHAPTER_FILES를 index.html에 넣는다 → 네트워크(서비스 작업자 저장본)로.
@@ -37,7 +37,7 @@ function conceptsOf(l) {
 export function lessonStub(l, chapterId) {
   return withUpdated({
     id: l.id, chapter: l.chapter ?? chapterId, title: l.title, goal: l.goal || "",
-    summary: Array.isArray(l.summary) ? l.summary.slice() : [], isExam: !!l.isExam, concepts: conceptsOf(l),
+    isExam: !!l.isExam, concepts: conceptsOf(l),  // summary는 장 파일에만(완료 화면이 연 레슨에서 씀, N3~N1 설계 §6)
   }, l);
 }
 

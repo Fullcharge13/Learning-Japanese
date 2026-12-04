@@ -24,9 +24,10 @@ test("index_build: 장·레슨 목록만 담고 문제·카드는 뺀다", () =>
   assert.deepEqual(idx.map((c) => c.id), [1, 2], "장 번호 순서");
   assert.equal(idx[0].title, "1장 제목");
   const l = idx[0].lessons[1];
-  assert.deepEqual(l, { id: "1-2", chapter: 1, title: "레슨 1-2", goal: "목표 1-2", summary: ["요약 1-2"], isExam: true, concepts: ["c1a", "c1b"] });
+  assert.deepEqual(l, { id: "1-2", chapter: 1, title: "레슨 1-2", goal: "목표 1-2", isExam: true, concepts: ["c1a", "c1b"] });
   assert.equal(idx[0].lessons[0].isExam, false);
   const text = JSON.stringify(idx);
+  assert.ok(!text.includes("요약 1-1"), "요약은 완료 화면이 장 파일에서 씀(목록 크기)");
   assert.ok(!text.includes("카드 1-1") && !text.includes("작성 1-1") && !text.includes("문제 1-1"), text);
 });
 

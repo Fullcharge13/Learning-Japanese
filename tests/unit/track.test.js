@@ -117,5 +117,19 @@ test("JLPT 화면 끝 문구: 모든 급수에 있음(급수를 늘리면 끝 �
   const { LEVELS } = await import("../../src/track.js");
   const { END } = await import("../../src/ui/jlpt.js");
   assert.ok(LEVELS.length >= 2);
-  for (const lv of LEVELS) assert.equal(END[lv]?.length, 2, lv);
+  for (const lv of LEVELS) assert.ok(typeof END[lv] === "string" && END[lv].startsWith(lv), lv);
+});
+
+test("급수 다섯: 3xx N3 · 4xx N2 · 5xx N1, 순서 N5→N1", async () => {
+  const { LEVELS } = await import("../../src/track.js");
+  assert.deepEqual(LEVELS, ["N5", "N4", "N3", "N2", "N1"]);
+  assert.equal(levelOf(301), "N3"); assert.equal(levelOf(499), "N2"); assert.equal(levelOfLesson("567-3"), "N1");
+  assert.equal(levelOf(601), null);
+});
+
+test("firstLevel 다섯 급수: N5·N4를 끝냈으면 N3, N5가 남았으면 N5", () => {
+  const by = { N5: [L("101-1", 101)], N4: [L("201-1", 201)], N3: [L("301-1", 301)], N2: [L("401-1", 401)], N1: [L("501-1", 501)] };
+  assert.equal(firstLevel(by, ["201-1"]), "N5");
+  assert.equal(firstLevel(by, ["101-1", "201-1"]), "N3");
+  assert.equal(firstLevel(by, ["101-1", "201-1", "301-1", "401-1", "501-1"]), "N1");
 });

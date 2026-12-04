@@ -15,8 +15,8 @@ export function jlptOpen(examIds, done) {
   return !!(examIds && examIds[1] && examIds[2] && d.has(examIds[1]) && d.has(examIds[2]));
 }
 
-/** 급수(N4 설계 2026-11-30 §2): 장 번호 백의 자리 1 → N5, 2 → N4. 회화 장은 null */
-const LEVEL_OF = { 1: "N5", 2: "N4" };
+/** 급수(N4 설계 §2, N3~N1 설계 §2): 장 번호 백의 자리 1 → N5 … 5 → N1. 회화 장은 null */
+const LEVEL_OF = { 1: "N5", 2: "N4", 3: "N3", 4: "N2", 5: "N1" };
 export const LEVELS = Object.values(LEVEL_OF);
 export const levelOf = (chapterId) => (trackOf(chapterId) === "jlpt" ? LEVEL_OF[Math.floor(Number(chapterId) / 100)] || null : null);
 export const levelOfLesson = (lessonId) => levelOf(parseInt(String(lessonId), 10));
