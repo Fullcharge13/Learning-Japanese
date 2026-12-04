@@ -13,13 +13,13 @@ LV = ["N3", "N2", "N1"]
 
 
 @pytest.mark.parametrize("lv", LV)
-def test_pruned_count(lv):
+def test_pruned_count(lv):  # N2: 「こうよう もみじ」「しかく しかくい」 줄은 紅葉·四角い와 같은 말이라 뺌
     assert len(pruned(lv)) == TOTAL[lv]
 
 
 @pytest.mark.parametrize("lv", LV)
 def test_no_tilde_or_list_marks(lv):
-    assert not [w for w in pruned(lv) if any(c in w["jp"] + w["reading"] for c in "～〜、,;()（）")]
+    assert not [w for w in pruned(lv) if any(c in w["jp"] + w["reading"] for c in "～〜、,;()（） 　")]
 
 
 @pytest.mark.parametrize("lv", LV)
@@ -44,3 +44,10 @@ def test_level_row_from_chapters():
     assert (r["k"], r["m"], r["tag"]) == ("k3-", "m3-", "N3 · ")
     assert r["grammar"].endswith("jlpt-n3-grammar.json") and r["kanji"].endswith("jlpt-n3-kanji.csv")
     assert level_row("N1", [dict(x, chapter=x["chapter"] + 200) for x in rows])["k"] == "k1-"
+
+
+@pytest.mark.parametrize("lv", LV)
+def test_readings_are_kana(lv):
+    """읽기 칸이 「する」뿐인 줄(刷る する)도 읽기가 비지 않음"""
+    bad = [w for w in pruned(lv) if not w["reading"] or not all("぀" <= c <= "ヿ" or c == "ー" for c in w["reading"])]
+    assert not bad, bad
