@@ -830,10 +830,10 @@ def test_jlpt_credit():
 
 
 def test_jlpt_credit_n4():
-    """급수 목록 출처는 N5·N4 둘 다 쓴다고 밝힘 (오픈 소스 고지·설정 크레딧)"""
+    """급수 목록 출처는 N5~N1 모두 쓴다고 밝힘 (오픈 소스 고지·설정 크레딧)"""
     _build()
-    assert "JLPT 급수 목록(N5·N4)" in _read(os.path.join(DIST, "licenses.txt"))
-    assert "JLPT 급수 목록(N5·N4)" in _read(os.path.join(ROOT, "src", "ui", "settings.js"))
+    assert "JLPT 급수 목록(N5~N1)" in _read(os.path.join(DIST, "licenses.txt"))
+    assert "JLPT 급수 목록(N5~N1)" in _read(os.path.join(ROOT, "src", "ui", "settings.js"))
 
 
 def test_kanjidic_credit():
