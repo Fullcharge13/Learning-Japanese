@@ -5,7 +5,7 @@
 **▶ [앱 바로 열기](https://fullcharge13.github.io/Learning-Japanese/)** · 무료 · 회원가입 없음 · 오프라인에서도
 
 <p align="center"><img src="docs/img/card-01.png" alt="카드 1: 하루 10분, 카드로 배우는 일본어 — 홈 화면과 유키 선생님" width="100%"></p>
-<p align="center"><img src="docs/img/card-02.png" alt="카드 2: 눌러서 고르면 입에 붙어요 — 가나 138자 · 1~24과 단어 309개 · 레슨 90개" width="49%"> <img src="docs/img/card-03.png" alt="카드 3: JLPT N5부터 N1까지 앱 하나로 — 급수마다 단어 · 문법 · 한자 · 독해 · 청해 · 모의고사" width="49%"><br><img src="docs/img/card-04.png" alt="카드 4: 배운 말로 가게를 열어요 — 다코야키 가게와 축제 의상 15벌" width="49%"> <img src="docs/img/card-05.png" alt="카드 5: 오늘 첫 글자, あ부터 — 주소와 홈 화면에 추가 방법" width="49%"></p>
+<p align="center"><img src="docs/img/card-02.png" alt="카드 2: 눌러서 고르면 입에 붙어요 — 가나 138자 · 1~24과 단어 309개 · 레슨 90개" width="49%"> <img src="docs/img/card-03.png" alt="카드 3: 다섯 급수를 앱 하나로 — N5부터 N1까지 급수마다 단어 · 문법 · 한자 · 독해 · 청해 · 모의고사" width="49%"><br><img src="docs/img/card-04.png" alt="카드 4: 배운 말로 가게를 열어요 — 다코야키 가게와 축제 의상 15벌" width="49%"> <img src="docs/img/card-05.png" alt="카드 5: 오늘 첫 글자, あ부터 — 주소와 홈 화면에 추가 방법" width="49%"></p>
 
 ## 한눈에 보기
 

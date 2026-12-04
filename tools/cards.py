@@ -143,10 +143,10 @@ def cards(s, f):
 <div class="stats"><p class="stat"><b>%d자</b><span>히라가나·가타카나</span></p><p class="stat"><b>%s개</b><span>1~24과 단어</span></p>
 <p class="stat"><b>%d개</b><span>레슨 (장 평가 포함)</span></p></div>%s""" % (
             f["talk_chapters"], f["kana"], k(f["talk_words"]), f["talk_lessons"], phone(s["card"], 1130, 150))),
-        card(3, """<p class="eyebrow">JLPT 탭 · N5 → N1</p><h1>JLPT N5부터 N1까지
+        card(3, """<p class="eyebrow">JLPT 탭 · N5 → N1</p><h1>다섯 급수를
 앱 하나로</h1><p class="sub">단어 %d개 · 문법 %d항목 · 한자 %d자
 독해 %d편 · 청해 %d문제 · 모의고사 %d회
-N4·N3·N2·N1까지 단어 %s개 · 한자 %s자</p>%s%s""" % (
+N4~N1 단어 %s개 · 한자 %s자</p>%s%s""" % (
             f["n5_words"], f["grammar"], f["kanji"], f["reading"], f["listening"], f["mock"],
             k(f["n4_words"] + f["n3_words"] + f["n2_words"] + f["n1_words"]), k(f["n4_kanji"] + f["n3_kanji"] + f["n2_kanji"] + f["n1_kanji"]),
             phone(s["jlpt"], 760, 170, 360, "N5 학습 길"), phone(s["listen"], 1170, 170, 360, "청해 · 대화 듣기")), "dark"),
