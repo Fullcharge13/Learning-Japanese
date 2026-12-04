@@ -4,7 +4,7 @@
 
 1. 배포용 빌드(python3 build.py → dist/)를 검사한다.
    - dist/index.html에 <script src=·<link rel="stylesheet">가 없음(Pyodide는 작업자 안에서 동적으로 받음)
-   - 압축 전 700KB 이하(판정 C28), 버전 문자열(src/app.js의 VERSION), 배포용 Pyodide 주소(C19)
+   - 압축 전 1.4MB 이하(판정 C28, N3~N1에서 넓힘), 버전 문자열(src/app.js의 VERSION), 배포용 Pyodide 주소(C19)
    - manifest.webmanifest 필수 칸, 아이콘 PNG가 있고 크기가 맞음, sw.js
    - 빌드가 자기 파일만 지우고 새로 씀, docs/img/는 --update-docs-icons 때만 바뀜
    - node가 없으면 알아보기 쉬운 오류로 멈춤, app.js가 RIA_WORKER_URL을 안 읽으면 멈춤
@@ -45,7 +45,7 @@ APP_VERSION = re.search(r'VERSION = "(v[0-9.]+)"', open(os.path.join(ROOT, "src"
 DIST = os.path.join(ROOT, "dist")
 OUT = os.path.join(ROOT, "tests", "out")
 DEV_OUT = os.path.join(OUT, "dist-dev")
-MAX_RAW = 700 * 1024
+MAX_RAW = 1400 * 1024  # build.py와 같이(N3~N1 설계 §6)
 V02_RAW = 667397  # v0.2 dist/index.html (651.8 KB). v0.3부터 이보다 작아야 함
 CHAPTER_FILE = re.compile(r"^ch(\d+)-([0-9a-f]{8})\.json$")
 ICON_SIZES = {"icons/icon-180.png": 180, "icons/icon-192.png": 192, "icons/icon-512.png": 512,
@@ -457,7 +457,9 @@ def test_split_static():
     print("    index.html %.1f KB (v0.2 %.1f KB); chapter files: %s" % (
         raw / 1024, V02_RAW / 1024,
         ", ".join("%s %.1f KB" % (f, os.path.getsize(os.path.join(DIST, "lessons", f)) / 1024) for f in files)))
-    assert raw < V02_RAW, "index.html must be smaller than v0.2: %d >= %d" % (raw, V02_RAW)
+    # v0.2(레슨 내용이 index.html에 들어가던 판)보다 작아야 했지만, N3~N1(레슨 약 2,000개)로 목록·이름표가 커져 크기 한도로 본다.
+    # 레슨 내용이 빠졌는지는 아래 _leak 검사가 본다.
+    assert raw <= MAX_RAW, "index.html too big: %d > %d" % (raw, MAX_RAW)
     assert len(files) >= 6, files
     src = _source_lessons(_snapshot())
     table = _chapter_table(html)

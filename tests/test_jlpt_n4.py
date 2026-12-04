@@ -95,9 +95,8 @@ def test_n4_readings_jmdict():
 
 def test_n4_context_words_have_examples():
     new = [r for r in _rows() if not r["shared"]]
-    words = load_words(os.path.join(ROOT, "data", "words.csv")) + [
-        {"id": r["id"], "jp": r["jp"], "ko": r["ko"], "pos": r["pos"]} for r in load_jlpt() + new if not r["shared"]]
-    ex = load_examples(os.path.join(ROOT, "data", "examples.csv"), words)
+    from test_jlpt_n5 import all_jlpt_words
+    ex = load_examples(os.path.join(ROOT, "data", "examples.csv"), all_jlpt_words())
     miss = [r["jp"] for r in new if r["pos"] in CONTEXT_POS and r["id"] not in ex]
     assert not miss, "%d words without example: %s" % (len(miss), miss[:20])
 

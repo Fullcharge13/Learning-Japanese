@@ -34,7 +34,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
-MAX_RAW = 700 * 1024  # 판정 C28
+MAX_RAW = 1400 * 1024  # 판정 C28 700KB → N3~N1(레슨 약 2,000개)로 1.4MB(압축 약 330KB, N3~N1 설계 §6 원장 결정)
 TARGET = ["es2022", "safari16"]
 
 # esbuild를 JS API로 부른다(한 번에 세 묶음을 글자로 받기 위해).

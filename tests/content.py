@@ -32,7 +32,7 @@ process.stdout.write(JSON.stringify(out));
 """
 LESSON_KEYS = {"id", "chapter", "title", "goal", "summary", "cards", "items"}
 TYPES = {"choice", "order", "check"}
-ZH = re.compile(r"[课们这么吗吧呢没说认识单词语继续题错对关习个开时间样让进后门]")
+ZH = re.compile(r"[课们这么吗吧呢说认识单词语继续题错对关习个开时间样让进门]")  # 没·后는 일본어 한자(没落·皇后)라 뺌(N3~N1)
 ROMAJI = re.compile(r"[A-Za-z]")
 BARE = re.compile(r"[\u3400-\u9fff々]")
 RUBY_RE = re.compile(r"([㐀-鿿々〆ヶ]+)\{([^{}]+)\}")

@@ -91,11 +91,15 @@ from make_lessons import load_examples, load_words  # noqa: E402
 CONTEXT_POS = {"verb", "adv", "pron", "expr", "particle"}
 
 
+def all_jlpt_words():
+    """예문 표에는 모든 급수(N5~N1) 단어의 예문이 있다: 회화 단어 + 급수 새 단어"""
+    rows = [r for lv in ("n5", "n4", "n3", "n2", "n1") for r in load_jlpt(os.path.join(ROOT, "data", "jlpt-%s.csv" % lv)) if not r["shared"]]
+    return load_words(os.path.join(ROOT, "data", "words.csv")) + [{"id": r["id"], "jp": r["jp"], "ko": r["ko"], "pos": r["pos"]} for r in rows]
+
+
 def test_context_words_have_examples():
     new = [r for r in load_jlpt() if not r["shared"]]
-    n4 = [r for r in load_jlpt(os.path.join(ROOT, "data", "jlpt-n4.csv")) if not r["shared"]]  # 예문 표에 N4 줄도 있음
-    words = load_words(os.path.join(ROOT, "data", "words.csv")) + [
-        {"id": r["id"], "jp": r["jp"], "ko": r["ko"], "pos": r["pos"]} for r in new + n4]
+    words = all_jlpt_words()
     ex = load_examples(os.path.join(ROOT, "data", "examples.csv"), words)  # 형식·빈칸·후리가나 검사 포함
     miss = [r["jp"] for r in new if r["pos"] in CONTEXT_POS and r["id"] not in ex]
     assert not miss, "%d words without example: %s" % (len(miss), miss[:20])
