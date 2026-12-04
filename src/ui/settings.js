@@ -56,18 +56,17 @@ function courseCard(ctx) {
   </section>`;
 }
 
-/** JLPT 학습 내용(JLPT 설계 §3-4): 장마다 끝낸 레슨 수. 펼치기 없이 한 줄씩 */
+/** JLPT 학습 내용(JLPT 설계 §3-4): 급수마다 접는 줄, 그 안에 장마다 끝낸 레슨 수 */
 const JLPT_SHOWN = 3; // 설정 JLPT 목록은 앞 3장만 보이고 나머지는 「더보기」
 
-function jlptCard(ctx, lv) {
+function jlptLevelRow(ctx, lv, open) {
   const chs = ctx.levelChapters(lv);
   if (!chs.length) return "";
   const d = new Set(ctx.save.completed_lessons);
   const more = chs.length - JLPT_SHOWN;
   const sfx = lv === "N5" ? "" : "-" + lv.toLowerCase(); // N5는 예전 id 그대로
-  return `<section class="panel course jlpt-course" aria-labelledby="jlpt-course-title${sfx}">
-    <h2 id="jlpt-course-title${sfx}">JLPT ${lv}</h2>
-    <p class="course-sum">${lv} 단어 ${ctx.levelTotal(lv)}개 중 <b>${ctx.levelLearned(lv)}</b>개 배움</p>
+  return `<details class="jlpt-level" id="jlpt-level-${lv.toLowerCase()}"${open ? " open" : ""}>
+    <summary><b>JLPT ${lv}</b> <span class="course-sum">단어 ${ctx.levelTotal(lv).toLocaleString()}개 중 <b>${ctx.levelLearned(lv)}</b>개</span></summary>
     <ul class="course-chapters" id="jlpt-chapters${sfx}">${chs.map((ch, i) => {
       const done = ch.lessons.filter((l) => d.has(l.id)).length;
       return `<li${i >= JLPT_SHOWN ? " hidden" : ""}><div class="ch-row static"><span class="ch-no">${chapterNo(ch.id)}</span>
@@ -75,6 +74,16 @@ function jlptCard(ctx, lv) {
         <span class="ch-side"><span class="ch-count${done === ch.lessons.length ? " full" : ""}">${done}/${ch.lessons.length} 끝냄</span></span></div></li>`;
     }).join("")}</ul>
     ${more > 0 ? `<button class="btn ghost wide jlpt-more" id="jlpt-more${sfx}" aria-expanded="false" aria-controls="jlpt-chapters${sfx}" data-more="${more}">더보기 (${more}장 더)</button>` : ""}
+  </details>`;
+}
+
+/** JLPT 학습 내용 한 칸: 급수마다 접는 줄, 지금 급수만 펼침(스크롤 줄이기) */
+function jlptCard(ctx) {
+  const lvs = ctx.jlptLevels();
+  if (!lvs.length) return "";
+  return `<section class="panel course jlpt-course" aria-labelledby="jlpt-course-title">
+    <h2 id="jlpt-course-title">JLPT 학습 내용</h2>
+    ${lvs.map((lv) => jlptLevelRow(ctx, lv, lv === ctx.jlptLevel)).join("")}
   </section>`;
 }
 
@@ -96,7 +105,7 @@ export function render(root, ctx) {
     <main>
       <h1 class="page-title">설정</h1>
       ${courseCard(ctx)}
-      ${ctx.jlptLevels().map((lv) => jlptCard(ctx, lv)).join("")}
+      ${jlptCard(ctx)}
       <section class="panel">
         <div class="row">
           <label for="snd" class="row-label">소리<small>정답·오답 효과음 (🔊 발음은 늘 들을 수 있어요)</small></label>

@@ -1228,14 +1228,21 @@ def test_n1_lesson_returns_to_n1():
 
 
 def test_settings_jlpt_n4_group():
-    """설정 「학습 내용」에 JLPT 급수마다 묶음(각각 앞 3장 + 더보기)"""
-    with App("iPhone 17", save=_kana_done_save()) as a:
+    """설정 「JLPT 학습 내용」 한 칸: 급수마다 접는 줄(N5~N1), 지금 급수만 펼침, 눌러서 펼침(각각 앞 3장 + 더보기)"""
+    seed = _kana_done_save()
+    seed["completed_lessons"] = seed["completed_lessons"] + _lesson_ids(range(101, 125))  # N5 끝 → 지금 급수 N4
+    with App("iPhone 17", save=seed) as a:
         a.start()
         _to_settings(a)
-        titles = a.js("() => [...document.querySelectorAll('.jlpt-course h2')].map((e) => e.textContent)")
-        assert titles == ["JLPT N5", "JLPT N4", "JLPT N3", "JLPT N2", "JLPT N1"], titles
-        n4 = a.js("() => [...document.querySelectorAll('.jlpt-course')][1].querySelectorAll('li:not([hidden])').length")
-        assert n4 == 3, n4
+        assert a.js("() => document.querySelectorAll('.jlpt-course').length") == 1
+        lv = a.js("() => [...document.querySelectorAll('.jlpt-course details.jlpt-level')].map((d) => [d.querySelector('summary').textContent.trim().slice(0, 7), d.open])")
+        assert [x[0] for x in lv] == ["JLPT N5", "JLPT N4", "JLPT N3", "JLPT N2", "JLPT N1"], lv
+        assert [x[1] for x in lv] == [False, True, False, False, False], lv
+        assert "단어 628개 중" in a.page.inner_text("#jlpt-level-n4 summary")
+        rows = lambda sel: a.js("(s) => [...document.querySelectorAll(s + ' li')].filter((e) => e.checkVisibility()).length", sel)  # noqa: E731
+        assert rows("#jlpt-chapters-n4") == 3 and rows("#jlpt-chapters-n1") == 0
+        a.page.click("#jlpt-level-n1 summary")
+        assert rows("#jlpt-chapters-n1") == 3
         assert not a.errors, a.errors
 
 
@@ -1471,7 +1478,7 @@ def test_settings_jlpt_more():
     with App("iPhone 17", save=_kana_done_save()) as a:
         a.start()
         _to_settings(a)
-        rows = lambda: a.js("() => [...document.querySelectorAll('#jlpt-chapters li')].filter((e) => e.offsetParent !== null).length")  # N5 묶음
+        rows = lambda: a.js("() => [...document.querySelectorAll('#jlpt-chapters li')].filter((e) => e.offsetParent !== null).length")  # N5 묶음(지금 급수라 펼쳐 있음)
         assert rows() == 3, rows()
         more = a.page.locator("#jlpt-more")
         assert more.get_attribute("aria-expanded") == "false" and "더보기" in more.inner_text()

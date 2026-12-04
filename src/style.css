@@ -703,3 +703,13 @@ button.level { min-height: 44px; font: inherit; font-weight: 800; cursor: pointe
 /* 듣기 문제: 일본어 목소리가 없는 기기용 접힌 글자 */
 .listen-text { text-align: center; margin: 4px 0 8px; }
 details.listen-text summary { cursor: pointer; opacity: .7; font-size: .9em; }
+/* 설정 JLPT 학습 내용: 급수마다 접는 줄 */
+details.jlpt-level { border-top: 1px solid var(--line); }
+details.jlpt-level > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 0; }
+details.jlpt-level > summary .course-sum { margin: 0; }
+details.jlpt-level[open] > summary { margin-bottom: 4px; }
+details.jlpt-level > summary { list-style: none; }
+details.jlpt-level > summary::-webkit-details-marker { display: none; }
+details.jlpt-level > summary::after { content: "▸"; margin-left: auto; color: var(--teal-ink); transition: transform .15s; }
+details.jlpt-level[open] > summary::after { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { details.jlpt-level > summary::after { transition: none; } }
