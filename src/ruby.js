@@ -20,3 +20,6 @@ export const kana = (text) => String(text ?? "").replace(RUBY, "$2");
 
 /** 표기: {읽기}를 지운 글자 */
 export const plain = (text) => String(text ?? "").replace(RUBY, "$1");
+
+/** 한글이 없는 글이면 ' lang="ja"' (일본어 줄바꿈 규칙을 쓰게) */
+export const jaLang = (text) => (text && !/[가-힣]/.test(text) ? ' lang="ja"' : "");

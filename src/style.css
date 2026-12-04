@@ -261,7 +261,7 @@ main { padding: 16px calc(16px + var(--sar)) 0 calc(16px + var(--sal)); }
 .node.locked { background: var(--paper-2); color: #8B8371; border-color: #BDB29A; box-shadow: 0 5px 0 #CFC5AE; }
 .node.current { background: var(--teal-soft); border-color: var(--teal-ink); color: var(--teal-deep); box-shadow: 0 5px 0 var(--teal-ink), 0 0 0 7px rgba(31, 158, 147, .22); }
 .node:active { transform: translateY(4px); box-shadow: none; }
-.node-label { margin-top: 10px; width: 120px; text-align: center; font-size: .8rem; font-weight: 600; line-height: 1.3; color: var(--ink); background: rgba(251, 246, 234, .9); border-radius: 6px; }
+.node-label { margin-top: 10px; width: max-content; max-width: 120px; padding: 0 6px; text-align: center; font-size: .8rem; font-weight: 600; line-height: 1.3; color: var(--ink); background: rgba(251, 246, 234, .9); border-radius: 6px; }
 .node-label em { display: block; font-style: normal; font-size: .72rem; color: var(--coral-ink); font-weight: 800; }
 /* 「새 내용」 점(v0.7.1): 보강된 레슨을 이미 끝냈을 때. 누르기는 노드가 받는다 */
 .new-dot {
@@ -636,7 +636,9 @@ input[type="text"]:focus { border-color: var(--teal-ink); outline: 3px solid var
 
 /* ---------- 후리가나·🔊 발음 ---------- */
 ruby { ruby-position: over; }
-rt { font-size: .5em; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+rt { font-size: .5em; font-weight: 600; color: var(--ink-2); letter-spacing: -.03em; }
+ruby { ruby-align: center; } /* 긴 읽기가 「営 業」처럼 한자를 벌리지 않게 */
+[lang="ja"] { word-break: normal; } /* body의 keep-all(한국어용)이면 일본어는 구두점에서만 줄을 바꿈 */
 .q, .opt-text, .bubble, .answer, .result-explain, .word-list .jp { line-height: 1.9; }
 .say-btn { flex: none; width: 44px; height: 44px; display: inline-grid; place-items: center; vertical-align: middle;
   border: 2px solid var(--line); border-radius: 50%; background: var(--teal-soft); color: var(--teal-ink); padding: 0; margin-left: 4px; }
