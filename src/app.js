@@ -10,9 +10,9 @@ import { createPersist } from "./persist.js";
 import { readResume, writeResume, clearResume, moveResumeId } from "./resume.js";
 import { gateCompleted } from "./devgate.js";
 import { trackOf, trackOfLesson, trackChapters, jlptOpen, learnedOf, nextInTrack, levelOf, levelOfLesson, firstLevel } from "./track.js";
-import { N5_IDS, N4_IDS } from "../data/jlpt.js";
+import { N5_IDS, N4_IDS, N3_IDS, N2_IDS, N1_IDS } from "../data/jlpt.js";
 
-const LEVEL_IDS = { N5: N5_IDS, N4: N4_IDS }; // 급수별 단어 id(N4 설계 2026-11-30 §3-1)
+const LEVEL_IDS = { N5: N5_IDS, N4: N4_IDS, N3: N3_IDS, N2: N2_IDS, N1: N1_IDS }; // 급수별 단어 id(N4 설계 §3-1, N3~N1 설계 §4)
 import { readDevFlag, setDevMode, markDev, keysFor } from "./devmode.js";
 import { createLessonData, chaptersForConcepts } from "./lessondata.js";
 import { advancedState, advancedIds, isAdvancedId } from "./advanced.js";

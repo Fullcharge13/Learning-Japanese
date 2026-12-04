@@ -32,3 +32,15 @@ def test_no_lower_level_overlap(lv):
 def test_no_duplicates(lv):
     ps = [(w["jp"], w["reading"]) for w in pruned(lv)]
     assert len(ps) == len(set(ps))
+
+
+def test_level_row_from_chapters():
+    from make_lessons import level_row
+    rows = [{"chapter": 301, "kind": "word"}, {"chapter": 302, "kind": "grammar"}, {"chapter": 303, "kind": "kanji"},
+            {"chapter": 304, "kind": "kanji"}, {"chapter": 305, "kind": "reading"}, {"chapter": 306, "kind": "listening"},
+            {"chapter": 307, "kind": "mock"}]
+    r = level_row("N3", rows)
+    assert (r["kanji_from"], r["reading_ch"], r["listening_ch"], r["mock_ch"]) == (303, 305, 306, 307)
+    assert (r["k"], r["m"], r["tag"]) == ("k3-", "m3-", "N3 · ")
+    assert r["grammar"].endswith("jlpt-n3-grammar.json") and r["kanji"].endswith("jlpt-n3-kanji.csv")
+    assert level_row("N1", [dict(x, chapter=x["chapter"] + 200) for x in rows])["k"] == "k1-"
